@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -61,13 +62,39 @@ def latest_results(input_dir: Path, labels: list[str]) -> dict[str, tuple[dict[s
         if label not in labels:
             continue
         result_path = manifest_path.parent / "serving_simulation.json"
-        if not result_path.is_file():
-            continue
         created = str(manifest.get("created_at") or "")
         previous = found.get(label)
-        if previous is None or created > str(previous[0].get("created_at") or ""):
+        if previous is None or created >= str(previous[0].get("created_at") or ""):
             found[label] = (dict(manifest, created_at=created), result_path)
     return found
+
+
+def valid_records(records: object) -> bool:
+    if not isinstance(records, list):
+        return False
+    seen = set()
+    for record in records:
+        if not isinstance(record, dict):
+            return False
+        request_id = record.get("request_id")
+        if type(request_id) not in (str, int) or request_id == "" or request_id in seen:
+            return False
+        seen.add(request_id)
+        times = {key: value for key, value in record.items()
+                 if key.endswith("_time_us") and value is not None}
+        for value in times.values():
+            if type(value) not in (int, float) or value < 0 or value > sys.float_info.max or not math.isfinite(value):
+                return False
+        for sequence in (
+            ("arrival_time_us", "admission_time_us", "first_token_time_us", "finish_time_us"),
+            ("arrival_time_us", "admission_time_us", "prefill_finish_time_us", "finish_time_us"),
+            ("kv_transfer_start_time_us", "kv_transfer_finish_time_us", "finish_time_us"),
+            ("decode_start_time_us", "finish_time_us"),
+        ):
+            values = [times[key] for key in sequence if key in times]
+            if any(a > b for a, b in zip(values, values[1:])):
+                return False
+    return True
 
 
 def summarize(
@@ -81,7 +108,9 @@ def summarize(
     context = config.get("context_parallelism") or {}
     generation = config.get("generation_parallelism") or {}
     request_profile = config.get("request_profile") or {}
-    records = result.get("request_records") or []
+    records = result.get("request_records", [])
+    if not valid_records(records):
+        return {"run_label": label, "status": "invalid"}
     kv_durations = [
         number(record.get("kv_transfer_finish_time_us"))
         - number(record.get("kv_transfer_start_time_us"))
@@ -159,7 +188,10 @@ def main() -> int:
         manifest, result_path = item
         try:
             result = json.loads(result_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+        except FileNotFoundError:
+            rows.append({"status": "missing", "run_label": label, "run_directory": str(result_path.parent)})
+            continue
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
             rows.append({"status": "invalid", "run_label": label, "run_directory": str(result_path.parent)})
             continue
         rows.append(

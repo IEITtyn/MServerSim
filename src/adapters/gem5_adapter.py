@@ -23,7 +23,7 @@ _PRE_RESULT_DIR = (
     / "cycle_sim"
     / "pre_result"
 )
-# 运行缓存目录：仅本次运行写入，gitignore，绝不改动已跟踪的只读参考文件。
+# 运行缓存目录：仅本次运行写入，gitignore，绝不改动可选的本地只读参考表。
 _RUN_CACHE_DIR = _PRE_RESULT_DIR / ".run_cache"
 
 # Gem5 路径（相对于仓库根目录）
@@ -367,7 +367,7 @@ def run_gem5_simulation(request: Gem5SimulationRequest) -> dict[str, Any]:
          ``reference_env_confirmed=False``）。
     2. 缓存未命中时执行 docker 命令运行 Gem5 仿真
     3. 仿真结束后从 ``stat.txt`` 第二个统计块解析 ``simSeconds``
-    4. 将结果写入运行缓存（绝不改写已跟踪的参考文件）
+    4. 将结果写入运行缓存（绝不改写可选的本地只读参考表）
     5. 返回统一格式：``{"duration_ms": float, "details": {...}}``
     """
 

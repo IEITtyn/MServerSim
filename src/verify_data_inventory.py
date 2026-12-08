@@ -14,11 +14,23 @@ DATA_PATHS = (
 )
 
 
-def main():
+def release_files():
+    if not (ROOT / '.git').exists():
+        files = set()
+        for entry in DATA_PATHS:
+            base = ROOT / entry
+            paths = base.rglob('*') if base.is_dir() and not base.is_symlink() else (base,)
+            files.update(p.relative_to(ROOT).as_posix() for p in paths
+                         if p.is_symlink() or p.is_file())
+        return files
     files = subprocess.check_output(
         ['git', 'ls-files', '-z', '--', *DATA_PATHS], cwd=ROOT
     ).decode().split('\0')
-    expected = set(filter(None, files))
+    return set(filter(None, files))
+
+
+def main():
+    expected = release_files()
     seen = set()
     errors = []
     with (ROOT / 'docs/data/inventory.csv').open(newline='') as stream:
