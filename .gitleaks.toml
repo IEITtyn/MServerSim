@@ -1,0 +1,17 @@
+title = "MServerSim secret scanning"
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Reviewed formula-cache SHA-256 lookup keys, 2026-11-18 (covers both supernode and supernode_gem5 copies — identical content, same SHA-256 f530c8808d...)"
+condition = "AND"
+paths = ['''sim_projects/supernode(_gem5)?/inputs/user_data/mcomm_duration_cache/[^/]+\.json$''']
+regexTarget = "match"
+regexes = ['''cache_key"\s*:\s*"[0-9a-f]{64}"''']
+
+[[allowlists]]
+description = "Reviewed TensorRT MoE call arguments, 2026-11-18"
+condition = "AND"
+paths = ['''simulators/aiconfigurator/collector/(trtllm/collect_moe|wideep/trtllm/collect_moe_compute)\.py$''']
+regexTarget = "match"
+regexes = ['''logits_max_tokens,\s+''']

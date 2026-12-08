@@ -1,0 +1,4 @@
+interface:
+  display_name: "MServerSim Adapter Development"
+  short_description: "Extend MServerSim compute and communication backends."
+  default_prompt: "Add or modify an MServerSim simulator adapter and verify its dispatch contract."

@@ -1,0 +1,33 @@
+-c constraints/runtime.txt
+# MServerSim 运行时依赖（直接与传递依赖使用已安装环境的精确版本）
+#
+# 安装方式（在仓库根目录）：
+#   python3.12 -m venv myenv
+#   myenv/bin/python -m pip install --require-hashes -r constraints/build.lock
+#   myenv/bin/python -m pip install -r requirements.txt
+# 或直接执行（推荐，从构建到运行统一入口）：./MServerSim setup
+#
+# aiconfigurator（内置仿真器子项目）以可编辑方式安装，它会自动带入
+# 自身依赖（numpy~=1.26.4、pandas、scipy、bokeh、plotly 等）。
+# 运行时代码通过 PYTHONPATH 从其源码目录（simulators/aiconfigurator/src）
+# 直接导入，因此这里的可编辑安装主要用于引入其第三方依赖，
+# editable 安装使用 setuptools 构建后端。正式 setup 使用固定构建工具并关闭隐式依赖解析。
+# 其余为仓库根代码（src / MServerSim）直接使用的第三方包。
+#
+# 精确版本基于 2026-11-18 已验证环境及安全修复组合。
+# 支持 Python 3.11 / 3.12，runtime constraints 仅包含运行依赖。
+# 带分发物 hash 校验的正式安装入口为 ./MServerSim setup。
+
+numpy==1.26.4
+matplotlib==3.10.9
+networkx==2.8.4
+pyarrow==24.0.0
+PyYAML==6.0.3
+
+pandas==2.3.3
+scipy==1.15.3; sys_platform != "darwin"
+scipy==1.16.3; sys_platform == "darwin"
+plotly==6.7.0
+bokeh==3.9.0
+
+-e ./simulators/aiconfigurator

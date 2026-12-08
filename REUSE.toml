@@ -1,0 +1,70 @@
+# REUSE 3.3 configuration (https://reuse.software/spec/).
+# Machine-readable per-file licensing without touching 51 source files.
+# The vendored aiconfigurator tree is NOT covered by the MIT table: the last
+# matching annotation wins, so its own table below keeps upstream Apache-2.0
+# and NVIDIA copyright. Upstream per-file SPDX headers remain authoritative.
+#
+# Gem5 kernel sources (simulators/Gem5/cycle_sim/kernel/) are adapted from the
+# gem5-resources "square" example (src/gpu/square/, AMD MIT) and are annotated
+# separately. The Gem5 platform submodule is a gitlink (not initialized content
+# in this tree); its files are licensed by the upstream gem5 project per-file
+# (BSD/MIT) and are NOT covered by any annotation here.
+version = 1
+SPDX-PackageName = "MServerSim"
+SPDX-PackageDownloadLocation = "https://github.com/IEITtyn/MServerSim"
+
+[[annotations]]
+path = [
+  ".gitignore",
+  ".gitleaks.toml",
+  ".python-version",
+  "AGENTS.md",
+  "LICENSE",
+  "MServerSim",
+  "REUSE.toml",
+  "requirements.txt",
+  "constraints/**",
+  ".github/**",
+  "setup.sh",
+  "*.md",
+  "src/**",
+  "docs/**",
+  "deliverables/**",
+  "skills/**",
+  "sim_projects/**",
+  "simulators/Analytics/**",
+  "simulators/AIConfigurator_supplement/**",
+  "simulators/Gem5/cycle_sim/pre_result/README.md",
+  "simulators/MComm/**",
+  # Project-authored build-support files outside the vendored kernel dirs
+  ".gitmodules",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 IEIT SYSTEMS Co., Ltd"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+# AMD MIT kernel sources and their companion files (Makefile, Makefile.default,
+# .gitignore) adapted or copied from the gem5-resources "square" example
+# (src/gpu/square/). These files derive from code under AMD's MIT license and
+# retain that copyright. The two README.md files are rewritten with their own
+# in-file SPDX headers (IEIT + AMD), so they are not listed here.
+path = [
+  "simulators/Gem5/cycle_sim/kernel/GEMM/GEMM.cpp",
+  "simulators/Gem5/cycle_sim/kernel/GEMM/Makefile",
+  "simulators/Gem5/cycle_sim/kernel/GEMM/Makefile.default",
+  "simulators/Gem5/cycle_sim/kernel/GEMM/.gitignore",
+  "simulators/Gem5/cycle_sim/kernel/AllReduce_cc/AllReduce_cc.cpp",
+  "simulators/Gem5/cycle_sim/kernel/AllReduce_cc/Makefile",
+  "simulators/Gem5/cycle_sim/kernel/AllReduce_cc/Makefile.default",
+  "simulators/Gem5/cycle_sim/kernel/AllReduce_cc/.gitignore",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "Copyright (c) 2015-2016 Advanced Micro Devices, Inc. All rights reserved."
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["simulators/aiconfigurator/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved."
+SPDX-License-Identifier = "Apache-2.0"

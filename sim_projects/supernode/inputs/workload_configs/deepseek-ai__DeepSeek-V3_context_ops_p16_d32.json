@@ -1,0 +1,480 @@
+{
+  "model_name": "deepseek-ai/DeepSeek-V3",
+  "phase": "context",
+  "backend": "trtllm",
+  "model_config": {
+    "tp_size": 8,
+    "pp_size": 2,
+    "gemm_quant_mode": "w8a8_int8",
+    "moe_quant_mode": "w8a8_int8",
+    "kvcache_quant_mode": "w8a8_int8",
+    "fmha_quant_mode": "w8a8_int8",
+    "comm_quant_mode": "w8a8_int8",
+    "moe_tp_size": 8,
+    "moe_ep_size": 1,
+    "attention_dp_size": 1,
+    "workload_distribution": "power_law",
+    "nextn": 0,
+    "nextn_accept_rates": null,
+    "overwrite_num_layers": 0,
+    "sms": 20,
+    "moe_backend": null,
+    "attention_backend": "flashinfer",
+    "enable_wideep": false,
+    "enable_eplb": false,
+    "wideep_num_slots": null,
+    "operator_quantization": {},
+    "moe_dispatch_dtype": null,
+    "moe_combine_dtype": null,
+    "attention_compute_dtype": null
+  },
+  "ops_template": [
+    {
+      "name": "context_embedding",
+      "class": "Embedding",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 1,
+        "row_size": 129280,
+        "column_size": 7168,
+        "weights": 1853358080
+      }
+    },
+    {
+      "name": "context_add_norm_1",
+      "class": "ElementWise",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 61,
+        "weights": 0.0,
+        "dim_in": 14336,
+        "dim_out": 14336,
+        "scale_num_tokens": 1
+      }
+    },
+    {
+      "name": "context_mla_block",
+      "class": "FallbackOp",
+      "type": "fallback",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 1.0,
+        "primary": {
+          "op_name": "context_mla_module",
+          "op_class": "MLAModule",
+          "op_type": "compute",
+          "params": {
+            "scale_factor": 61,
+            "is_context": true,
+            "num_heads": 16,
+            "kvcache_quant_mode": "w8a8_int8",
+            "fmha_quant_mode": "w8a8_int8",
+            "gemm_quant_mode": "w8a8_int8",
+            "weights": 0.0,
+            "attention_compute_dtype": "w8a8_int8"
+          }
+        },
+        "fallback": [
+          {
+            "op_name": "context_downscale_gemm",
+            "op_class": "GEMM",
+            "op_type": "compute",
+            "params": {
+              "scale_factor": 61,
+              "n": 2112,
+              "k": 7168,
+              "quant_mode": "w8a8_int8",
+              "weights": 15138816,
+              "scale_num_tokens": 1,
+              "low_precision_input": false
+            }
+          },
+          {
+            "op_name": "context_q_b_proj_gemm",
+            "op_class": "GEMM",
+            "op_type": "compute",
+            "params": {
+              "scale_factor": 61,
+              "n": 3072,
+              "k": 1536,
+              "quant_mode": "w8a8_int8",
+              "weights": 4718592,
+              "scale_num_tokens": 1,
+              "low_precision_input": false
+            }
+          },
+          {
+            "op_name": "context_kv_b_proj_gemm",
+            "op_class": "GEMM",
+            "op_type": "compute",
+            "params": {
+              "scale_factor": 61,
+              "n": 4096,
+              "k": 512,
+              "quant_mode": "w8a8_int8",
+              "weights": 2097152,
+              "scale_num_tokens": 1,
+              "low_precision_input": false
+            }
+          },
+          {
+            "op_name": "context_attention",
+            "op_class": "ContextMLA",
+            "op_type": "compute",
+            "params": {
+              "scale_factor": 61,
+              "num_heads": 16,
+              "weights": 0.0,
+              "kvcache_quant_mode": "w8a8_int8",
+              "fmha_quant_mode": "w8a8_int8",
+              "attention_compute_dtype": "w8a8_int8"
+            }
+          },
+          {
+            "op_name": "context_proj_gemm",
+            "op_class": "GEMM",
+            "op_type": "compute",
+            "params": {
+              "scale_factor": 61,
+              "n": 7168,
+              "k": 2048,
+              "quant_mode": "w8a8_int8",
+              "weights": 14680064,
+              "scale_num_tokens": 1,
+              "low_precision_input": false
+            }
+          }
+        ],
+        "primary_unavailable": false
+      },
+      "primary": {
+        "name": "context_mla_module",
+        "class": "MLAModule",
+        "type": "compute",
+        "simulator": "default",
+        "params": {
+          "scale_factor": 61,
+          "is_context": true,
+          "num_heads": 16,
+          "kvcache_quant_mode": "w8a8_int8",
+          "fmha_quant_mode": "w8a8_int8",
+          "gemm_quant_mode": "w8a8_int8",
+          "weights": 0.0,
+          "attention_compute_dtype": "w8a8_int8"
+        }
+      },
+      "fallback": [
+        {
+          "name": "context_downscale_gemm",
+          "class": "GEMM",
+          "type": "compute",
+          "simulator": "default",
+          "params": {
+            "scale_factor": 61,
+            "n": 2112,
+            "k": 7168,
+            "quant_mode": "w8a8_int8",
+            "weights": 15138816,
+            "scale_num_tokens": 1,
+            "low_precision_input": false
+          }
+        },
+        {
+          "name": "context_q_b_proj_gemm",
+          "class": "GEMM",
+          "type": "compute",
+          "simulator": "default",
+          "params": {
+            "scale_factor": 61,
+            "n": 3072,
+            "k": 1536,
+            "quant_mode": "w8a8_int8",
+            "weights": 4718592,
+            "scale_num_tokens": 1,
+            "low_precision_input": false
+          }
+        },
+        {
+          "name": "context_kv_b_proj_gemm",
+          "class": "GEMM",
+          "type": "compute",
+          "simulator": "default",
+          "params": {
+            "scale_factor": 61,
+            "n": 4096,
+            "k": 512,
+            "quant_mode": "w8a8_int8",
+            "weights": 2097152,
+            "scale_num_tokens": 1,
+            "low_precision_input": false
+          }
+        },
+        {
+          "name": "context_attention",
+          "class": "ContextMLA",
+          "type": "compute",
+          "simulator": "default",
+          "params": {
+            "scale_factor": 61,
+            "num_heads": 16,
+            "weights": 0.0,
+            "kvcache_quant_mode": "w8a8_int8",
+            "fmha_quant_mode": "w8a8_int8",
+            "attention_compute_dtype": "w8a8_int8"
+          }
+        },
+        {
+          "name": "context_proj_gemm",
+          "class": "GEMM",
+          "type": "compute",
+          "simulator": "default",
+          "params": {
+            "scale_factor": 61,
+            "n": 7168,
+            "k": 2048,
+            "quant_mode": "w8a8_int8",
+            "weights": 14680064,
+            "scale_num_tokens": 1,
+            "low_precision_input": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "context_add_norm_2",
+      "class": "ElementWise",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 61,
+        "weights": 0.0,
+        "dim_in": 14336,
+        "dim_out": 14336,
+        "scale_num_tokens": 1
+      }
+    },
+    {
+      "name": "context_dense_gate_up_gemm",
+      "class": "GEMM",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 3.0,
+        "n": 4608,
+        "k": 7168,
+        "quant_mode": "w8a8_int8",
+        "weights": 33030144,
+        "scale_num_tokens": 1,
+        "low_precision_input": false
+      }
+    },
+    {
+      "name": "context_dense_act_gate",
+      "class": "ElementWise",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 3.0,
+        "weights": 0.0,
+        "dim_in": 4608,
+        "dim_out": 2304,
+        "scale_num_tokens": 1
+      }
+    },
+    {
+      "name": "context_dense_ffn2_gemm",
+      "class": "GEMM",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 3.0,
+        "n": 7168,
+        "k": 2304,
+        "quant_mode": "w8a8_int8",
+        "weights": 16515072,
+        "scale_num_tokens": 1,
+        "low_precision_input": false
+      }
+    },
+    {
+      "name": "context_dense_tp_allreduce",
+      "class": "CustomAllReduce",
+      "type": "communication",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 3.0,
+        "h": 7168,
+        "weights": 0.0,
+        "pass-through": "default"
+      }
+    },
+    {
+      "name": "context_shared_gate_up_gemm",
+      "class": "GEMM",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 58.0,
+        "n": 512,
+        "k": 7168,
+        "quant_mode": "w8a8_int8",
+        "weights": 3670016,
+        "scale_num_tokens": 1,
+        "low_precision_input": false
+      }
+    },
+    {
+      "name": "context_shared_act_gate",
+      "class": "ElementWise",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 58.0,
+        "weights": 0.0,
+        "dim_in": 512,
+        "dim_out": 256,
+        "scale_num_tokens": 1
+      }
+    },
+    {
+      "name": "context_shared_ffn2_gemm",
+      "class": "GEMM",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 58.0,
+        "n": 7168,
+        "k": 256,
+        "quant_mode": "w8a8_int8",
+        "weights": 1835008,
+        "scale_num_tokens": 1,
+        "low_precision_input": false
+      }
+    },
+    {
+      "name": "context_router_gemm",
+      "class": "GEMM",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 58.0,
+        "n": 256,
+        "k": 7168,
+        "quant_mode": "bfloat16",
+        "weights": 3670016,
+        "scale_num_tokens": 1,
+        "low_precision_input": false
+      }
+    },
+    {
+      "name": "context_moe_pre_dispatch",
+      "class": "MoEDispatch",
+      "type": "communication",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 58.0,
+        "hidden_size": 7168,
+        "topk": 8,
+        "num_experts": 256,
+        "weights": 0.0,
+        "enable_fp4_all2all": true,
+        "pre_dispatch": true,
+        "sms": 12,
+        "moe_backend": null,
+        "is_context": true,
+        "scale_num_tokens": 1,
+        "quant_mode": "w8a8_int8",
+        "reduce_results": true,
+        "pass-through": "default"
+      }
+    },
+    {
+      "name": "context_moe",
+      "class": "MoE",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 58.0,
+        "hidden_size": 7168,
+        "inter_size": 2048,
+        "quant_mode": "w8a8_int8",
+        "topk": 8,
+        "num_experts": 256,
+        "workload_distribution": "power_law_1.01",
+        "is_context": true,
+        "is_gated": true,
+        "moe_backend": null,
+        "enable_eplb": false,
+        "weights": 1409286144
+      }
+    },
+    {
+      "name": "context_moe_post_dispatch",
+      "class": "MoEDispatch",
+      "type": "communication",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 58.0,
+        "hidden_size": 7168,
+        "topk": 8,
+        "num_experts": 256,
+        "weights": 0.0,
+        "enable_fp4_all2all": true,
+        "pre_dispatch": false,
+        "sms": 12,
+        "moe_backend": null,
+        "is_context": true,
+        "scale_num_tokens": 1,
+        "quant_mode": "w8a8_int8",
+        "reduce_results": true,
+        "pass-through": "default"
+      }
+    },
+    {
+      "name": "context_logits_gemm",
+      "class": "GEMM",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 1,
+        "n": 16160,
+        "k": 7168,
+        "quant_mode": "bfloat16",
+        "weights": 231669760,
+        "scale_num_tokens": 1,
+        "low_precision_input": false
+      }
+    },
+    {
+      "name": "context_p2p",
+      "class": "P2P",
+      "type": "communication",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 1,
+        "h": 7168,
+        "bytes_per_element": 2,
+        "weights": 0.0,
+        "pass-through": "default"
+      }
+    },
+    {
+      "name": "context_kv_cache_transfer",
+      "class": "KVCacheTransfer",
+      "type": "communication",
+      "scope": "serving_transition",
+      "simulator": "MComm",
+      "params": {
+        "flow_mapping": "runtime_pp_tp_intersection",
+        "pass-through": "default",
+        "num_layers": 61,
+        "elements_per_token": 281088,
+        "bytes_per_element": 1.0,
+        "source_tp_size": 8,
+        "layout": "uniform_layer_and_tp_shards"
+      }
+    }
+  ]
+}

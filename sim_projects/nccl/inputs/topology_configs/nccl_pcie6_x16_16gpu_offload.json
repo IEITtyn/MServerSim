@@ -1,0 +1,261 @@
+{
+  "gpu_type": "pcie6_x16_gpu",
+  "topology_config": {
+    "node_defaults": {
+      "gpu_type": "pcie6_x16_gpu"
+    },
+    "link_defaults": {
+      "pcie6_x16": {
+        "latency_ns": 250.0,
+        "bandwidth_bps": 1024000000000.0,
+        "pcie_generation": "6.0",
+        "lane_count": 16
+      }
+    }
+  },
+  "graph": {
+    "name": "nccl_pcie6_x16_16gpu_offload",
+    "participant_count": 16,
+    "gpus_per_node": 16,
+    "description": "One PCIe switch connects sixteen GPUs using PCIe 6.0 x16. The switch supports in-network reduction/offload."
+  },
+  "nodes": [
+    {
+      "id": "pcie-sw-0",
+      "role": "switch",
+      "board": "node_0",
+      "layer": "pcie",
+      "module_type": "pcie_switch",
+      "label": "SW 0",
+      "hypercast_enabled": true,
+      "in_network_compute_enabled": true,
+      "switch_latency_ns": 200.0
+    },
+    {
+      "id": "gpu-0-0",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_upper",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 0
+    },
+    {
+      "id": "gpu-0-1",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_upper",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 1
+    },
+    {
+      "id": "gpu-0-2",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_upper",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 2
+    },
+    {
+      "id": "gpu-0-3",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_upper",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 3
+    },
+    {
+      "id": "gpu-0-4",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_upper",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 4
+    },
+    {
+      "id": "gpu-0-5",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_upper",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 5
+    },
+    {
+      "id": "gpu-0-6",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_upper",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 6
+    },
+    {
+      "id": "gpu-0-7",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_upper",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 7
+    },
+    {
+      "id": "gpu-0-8",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_lower",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 8
+    },
+    {
+      "id": "gpu-0-9",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_lower",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 9
+    },
+    {
+      "id": "gpu-0-10",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_lower",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 10
+    },
+    {
+      "id": "gpu-0-11",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_lower",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 11
+    },
+    {
+      "id": "gpu-0-12",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_lower",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 12
+    },
+    {
+      "id": "gpu-0-13",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_lower",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 13
+    },
+    {
+      "id": "gpu-0-14",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_lower",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 14
+    },
+    {
+      "id": "gpu-0-15",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu_lower",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 15
+    }
+  ],
+  "links": [
+    {
+      "source": "gpu-0-0",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-1",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-2",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-3",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-4",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-5",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-6",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-7",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-8",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-9",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-10",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-11",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-12",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-13",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-14",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-15",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    }
+  ]
+}

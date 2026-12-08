@@ -1,0 +1,5 @@
+# XZ12nm analytical hardware model.
+# FP16 and BF16 peak throughput: 64 TFLOPS = 64e12 FLOP/s.
+gpu:
+  float16_tc_flops: 64000000000000
+  bfloat16_tc_flops: 64000000000000

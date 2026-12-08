@@ -1,0 +1,61 @@
+{
+  "model_name": "nccl_16gpu_collective_workload",
+  "phase": "context",
+  "isl": 1,
+  "collectives": [
+    "AllReduce",
+    "AllGather",
+    "ReduceScatter"
+  ],
+  "collective_payload_bytes_per_gpu": 4294967296,
+  "workload_payload_bytes_across_collectives": 12884901888,
+  "description": "Linear collective workload: AllReduce -> AllGather -> ReduceScatter. Each operation uses all listed GPUs and the same per-GPU logical payload.",
+  "model_config": {
+    "tp_size": 16,
+    "pp_size": 1,
+    "attention_dp_size": 1,
+    "moe_tp_size": 16,
+    "moe_ep_size": 1
+  },
+  "ops_template": [
+    {
+      "name": "nccl_16gpu_allreduce",
+      "class": "AllReduce",
+      "type": "communication",
+      "simulator": "mcomm",
+      "params": {
+        "num_gpus": 16,
+        "tp_size": 16,
+        "h": 2147483648.0,
+        "bytes_per_element": 2,
+        "scale_factor": 1
+      }
+    },
+    {
+      "name": "nccl_16gpu_allgather",
+      "class": "AllGather",
+      "type": "communication",
+      "simulator": "mcomm",
+      "params": {
+        "num_gpus": 16,
+        "tp_size": 16,
+        "h": 2147483648.0,
+        "bytes_per_element": 2,
+        "scale_factor": 1
+      }
+    },
+    {
+      "name": "nccl_16gpu_reducescatter",
+      "class": "ReduceScatter",
+      "type": "communication",
+      "simulator": "mcomm",
+      "params": {
+        "num_gpus": 16,
+        "tp_size": 16,
+        "h": 2147483648.0,
+        "bytes_per_element": 2,
+        "scale_factor": 1
+      }
+    }
+  ]
+}

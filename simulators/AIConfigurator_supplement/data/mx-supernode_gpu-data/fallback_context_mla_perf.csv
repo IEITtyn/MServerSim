@@ -1,0 +1,2 @@
+framework,version,device,op_name,kernel_source,mla_dtype,kv_cache_dtype,num_heads,batch_size,isl,tp_size,step,latency
+SGLang,0.5.10+generic,generic_accelerator,mla_context,triton,w8a8_int8,int8,16,4,2048,8,0,0.6196028900146484

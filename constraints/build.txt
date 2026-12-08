@@ -1,0 +1,5 @@
+# Fixed build dependencies.
+pip==26.3
+setuptools==84.1.0
+wheel==0.48.0
+packaging==26.2

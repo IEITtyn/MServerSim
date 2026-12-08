@@ -1,0 +1,52 @@
+{
+  "gpu_type": "h200_sxm",
+  "topology_config": {
+    "node_defaults": {
+      "gpu_type": "h200_sxm"
+    },
+    "link_defaults": {
+      "intra_node": {
+        "latency_ns": 10000.0,
+        "bandwidth_bps": 3600000000000.0
+      },
+      "inter_node": {
+        "latency_ns": 10000.0,
+        "bandwidth_bps": 400000000000.0
+      }
+    }
+  },
+  "graph": {
+    "name": "h200_sxm_minimal_topology",
+    "participant_count": 2,
+    "gpus_per_node": 8
+  },
+  "nodes": [
+    {
+      "id": "gpu-0-0",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu",
+      "gpu_type": "h200_sxm",
+      "rank": 0
+    },
+    {
+      "id": "gpu-0-1",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu",
+      "gpu_type": "h200_sxm",
+      "rank": 1
+    }
+  ],
+  "links": [
+    {
+      "source": "gpu-0-0",
+      "target": "gpu-0-1",
+      "link_type": "intra_node",
+      "latency_ns": 10000.0,
+      "bandwidth_bps": 3600000000000.0
+    }
+  ]
+}

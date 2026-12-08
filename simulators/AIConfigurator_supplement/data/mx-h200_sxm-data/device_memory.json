@@ -1,0 +1,9 @@
+{
+  "memory_bandwidth": {
+    "peak_bytes_per_s": 4800000000000,
+    "unit": "GB/s",
+    "value": 4800,
+    "byte_definition": "1 GB = 1,000,000,000 bytes",
+    "note": "H200 SXM HBM3e: 4.8 TB/s peak memory bandwidth. Source: NVIDIA H200 datasheet."
+  }
+}

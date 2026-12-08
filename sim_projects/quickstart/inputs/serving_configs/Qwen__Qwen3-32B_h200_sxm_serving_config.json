@@ -1,0 +1,42 @@
+{
+  "name": "Qwen__Qwen3-32B_h200_sxm_serving_config",
+  "model": {
+    "tp_size": 2,
+    "pp_size": 1,
+    "attention_dp_size": 1,
+    "moe_tp_size": null,
+    "moe_ep_size": null
+  },
+  "request_profile": {
+    "isl": 128,
+    "osl": 88,
+    "beam_width": 1,
+    "num_requests": 1,
+    "max_inflight_requests": 1,
+    "arrival": {
+      "mode": "burst"
+    }
+  },
+  "deployment": {
+    "prefill_pools": [
+      {
+        "name": "prefill_0",
+        "gpu_ids": [
+          0,
+          1
+        ],
+        "batch_size": 1
+      }
+    ],
+    "decode_pools": [
+      {
+        "name": "decode_0",
+        "gpu_ids": [
+          0,
+          1
+        ],
+        "batch_size": 1
+      }
+    ]
+  }
+}

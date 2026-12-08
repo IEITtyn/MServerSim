@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# MServerSim 启动器：从构建到运行，仓库内唯一的入口。
+#
+#   ./MServerSim setup  —— 首次执行（只需一次）：在 myenv/ 里建好完整环境并验证。
+#                          旧环境来源不一致时自动备份重建；--fresh 强制完全新建。
+#   ./MServerSim <命令> —— 之后所有运行：把该 venv 锁定为唯一解释器，并把同一份
+#                          环境传导给所有子进程（案例脚本、并行任务、交互式 shell）。
+#
+# 构建这一步不可避免要借用一次宿主 Python 来创建 venv；构建完成后，运行期
+# 完全不依赖系统 Python、Anaconda 或 PATH 中的先后顺序。
+#
+# 用法（build / sim 的实际实现在 src/cli.py，由本脚本 exec）：
+#   ./MServerSim setup [--print-python|--fresh]   # 构建环境（等价于 bash setup.sh）；--fresh 完全重建
+#   ./MServerSim build ...                        # 等价于 <python> src/cli.py build ...
+#   ./MServerSim sim ...                          # 等价于 <python> src/cli.py sim ...
+#   ./MServerSim -m <module> ...                  # 等价于 <python> -m <module> ...
+#   ./MServerSim path/to/script.py ...            # 等价于 <python> path/to/script.py ...
+#   ./MServerSim path/to/case.sh ...              # 等价于 bash path/to/case.sh（案例内部再调 ./MServerSim）
+#   ./MServerSim exec <命令> [参数...]            # 在当前 venv 环境里执行任意命令
+#   ./MServerSim shell                           # 进入已激活该 venv 的交互式子 shell
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# `setup` 是唯一不需要已有 venv 的子命令，必须在任何解释器检查之前分派。
+first="${1:-}"
+if [[ "$first" == "setup" ]]; then
+  shift
+  case "${MSERVERSIM_PYTHON:-}" in
+    "$REPO_ROOT"/*/bin/python*)
+      # 这是 ./MServerSim 运行期自己注入的值（例如在 ./MServerSim shell 里重建环境），
+      # 不是用户指定的 base interpreter，清掉再交给 setup.sh。
+      unset MSERVERSIM_PYTHON
+      ;;
+  esac
+  # 构建期借用一次宿主 Python，必须在干净环境下进行：宿主的 PYTHONPATH /
+  # PYTHONHOME / VIRTUAL_ENV / conda 变量可能把 conda 的 site-packages 或
+  # 另一个 venv 混进 venv 创建与 pip 安装。PIP_INDEX_URL 之类是有意的镜像
+  # 配置，保留不清。
+  unset PYTHONHOME PYTHONPATH VIRTUAL_ENV CONDA_PREFIX CONDA_PYTHON_EXE
+  exec bash "$REPO_ROOT/setup.sh" "$@"
+fi
+
+VENV_DIR=""
+PY=""
+
+resolve_python() {
+  local root cand
+  # 显式覆盖入口（CI / 自定义环境）。仍必须通过 python_guard.py 校验。
+  if [[ -n "${MSERVERSIM_PYTHON:-}" ]]; then
+    if [[ ! -x "$MSERVERSIM_PYTHON" ]]; then
+      echo "MServerSim：MSERVERSIM_PYTHON 指向的解释器不可执行：$MSERVERSIM_PYTHON" >&2
+      return 1
+    fi
+    PY="$MSERVERSIM_PYTHON"
+    # 嵌套 ./MServerSim 会继承这个变量；若它仍指向仓库内某个 venv，直接由路径推断，
+    # 省掉每次调用额外启动一个 Python 进程。
+    case "$MSERVERSIM_PYTHON" in
+      "$REPO_ROOT"/*/bin/python*)
+        cand="$(cd "$(dirname "$MSERVERSIM_PYTHON")/.." && pwd)"
+        if [[ -f "$cand/pyvenv.cfg" ]]; then
+          VENV_DIR="$cand"
+        fi
+        ;;
+    esac
+    return 0
+  fi
+  # 只认仓库内的虚拟环境，绝不回退到系统 python3：宿主解释器通常没装
+  # pandas / scipy，静默回退会等到运行中途才以 ImportError 暴露。
+  for root in myenv .venv venv env; do
+    cand="$REPO_ROOT/$root/bin/python"
+    if [[ -x "$cand" ]]; then
+      PY="$cand"
+      VENV_DIR="$REPO_ROOT/$root"
+      return 0
+    fi
+  done
+  return 1
+}
+
+if ! resolve_python; then
+  cat >&2 <<'EOF'
+MServerSim：仓库内没有可用的虚拟环境。
+请先一次性构建（只需执行一次，之后所有命令都用 ./MServerSim）：
+  ./MServerSim setup
+不要直接使用系统的 python3 —— 它通常没有本项目所需的依赖。
+EOF
+  exit 1
+fi
+
+# Fail early with a clear message instead of silently running on an unsupported
+# interpreter (wrong version, 32-bit, or x86_64 under Rosetta on Apple Silicon).
+"$PY" "$REPO_ROOT/src/bootstrap/python_guard.py" || exit 1
+
+# 把 venv 向下传导给所有子进程：
+#   PATH 前置        -> 脚本里任何裸 python3 / pip 也命中 venv，不受 Anaconda 遮蔽；
+#   VIRTUAL_ENV      -> 让下游工具识别到已激活的虚拟环境；
+#   MSERVERSIM_PYTHON-> 嵌套调用的 ./MServerSim 直接复用同一解释器，不重新解析、不可能漂移；
+#   unset PYTHONHOME -> 防止 conda 遗留变量把 venv 的解释器指回宿主；
+#   覆盖 PYTHONPATH  -> 切断宿主注入的路径（conda 的 site-packages、工具 shim
+#                       里的 sitecustomize 钩子会混进子进程，甚至拦截仿真写文件）。
+if [[ -z "$VENV_DIR" ]]; then
+  # 显式覆盖到仓库外 venv 时，让解释器自己报告所属环境（不在 venv 内则为空）。
+  VENV_DIR="$("$PY" -c 'import sys; print(sys.prefix if sys.prefix != sys.base_prefix else "")')"
+fi
+if [[ -n "$VENV_DIR" ]]; then
+  export PATH="$VENV_DIR/bin:$PATH"
+  export VIRTUAL_ENV="$VENV_DIR"
+fi
+export MSERVERSIM_PYTHON="$PY"
+unset PYTHONHOME
+# 与 src/cli.py 内部的 _SIM_PYTHONPATH 保持一致：无论走 -m / .py / .sh /
+# exec 哪种分派，子进程都只看得到项目自己的两棵源码树。
+export PYTHONPATH="$REPO_ROOT/simulators/aiconfigurator/src:$REPO_ROOT/src"
+
+case "$first" in
+  exec)
+    shift
+    if (( $# == 0 )); then
+      echo "用法：./MServerSim exec <命令> [参数...]（例如 ./MServerSim exec python3 -c 'import pandas'）" >&2
+      exit 2
+    fi
+    exec "$@"
+    ;;
+  shell)
+    shift
+    if (( $# != 0 )); then
+      echo "用法：./MServerSim shell（不带参数；进入后输入 exit 返回原 shell）" >&2
+      exit 2
+    fi
+    echo "MServerSim 环境已激活：${VENV_DIR:-$PY}" >&2
+    echo "此 shell 内 python3 / pip 均指向该 venv；输入 exit 返回。" >&2
+    exec "${SHELL:-/bin/bash}" -i
+    ;;
+esac
+
+if [[ "$first" == "-m" ]]; then
+  shift
+  exec "$PY" -m "$@"
+elif [[ "$first" == *.sh ]]; then
+  exec bash "$@"
+elif [[ "$first" == *.py ]]; then
+  exec "$PY" "$@"
+else
+  exec "$PY" "$REPO_ROOT/src/cli.py" "$@"
+fi

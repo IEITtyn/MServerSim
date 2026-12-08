@@ -1,0 +1,5 @@
+# A100 PCIe (80GB) analytical hardware model.
+# BF16/FP16 tensor core peak (dense): 312 TFLOPS = 312e12 FLOP/s (NVIDIA A100 datasheet).
+gpu:
+  float16_tc_flops: 312000000000000
+  bfloat16_tc_flops: 312000000000000

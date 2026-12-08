@@ -1,0 +1,82 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- OS / editor junk ----
+.DS_Store
+.vscode/
+.idea/
+
+# ---- Caches / temp files ----
+.tmp/
+*.log
+
+# ---- Simulation outputs (generated at runtime) ----
+# Each case writes regenerable artifacts under sim_projects/<run>/outputs/.
+sim_projects/*/outputs/
+
+# ---- Build / dist artifacts ----
+build/
+dist/
+
+# ---- Credentials / local secrets (never commit) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.p8
+id_rsa*
+id_ed25519*
+credentials*
+
+# ---- Generated lookup cache ----
+/simulators/AIConfigurator_supplement/aiconfigurator_supplement_db.json
+
+# ---- Virtual environments ----
+# `./MServerSim setup --fresh` (or an automatic rebuild of a mismatched venv)
+# moves the old one aside instead of deleting it.
+/myenv
+# A backup can be a directory or a symlink.
+/myenv.backup-*
+/.venv/
+/venv/
+/env/
+
+# Local internal release evidence and prepared review material.
+/.private/
+
+# Local presentations and regenerable regression/cache artifacts.
+/deliverables/
+/sim_projects/nccl/inputs/user_data/16card_nccl_true_data.xlsx
+/sim_projects/nccl/inputs/workload_configs/cases123_regression_20261119_v1/
+/sim_projects/nccl/inputs/workload_configs/.sweep-*/
+
+# Generated MComm routes and results, including custom output directories.
+**/cache/mcomm/
+collective_route_cache.json
+# Legacy result cache location.
+/simulators/MComm/.cache/
+
+# Gem5 runtime perf cache (regenerated, environment-fingerprinted) and the
+# reference-data quarantine dir. The optional local reference table is
+# read-only and never written by the adapter.
+/simulators/Gem5/cycle_sim/pre_result/.run_cache/
+/simulators/Gem5/cycle_sim/pre_result/.invalidated/
+
+# Private Gem5 specifications and reference timings
+/simulators/Gem5/cycle_sim/hardware/
+/simulators/Gem5/cycle_sim/pre_result/GEMM*
+
+# Internal project regression tests
+/tests/
+/src/test_gem5_security.py
+/src/test_release_metadata.py

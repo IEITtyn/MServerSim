@@ -1,0 +1,9 @@
+{
+  "memory_bandwidth": {
+    "peak_bytes_per_s": 1200000000000,
+    "unit": "GB/s",
+    "value": 1200,
+    "byte_definition": "1 GB = 1,000,000,000 bytes",
+    "note": "Peak HBM bandwidth: 1200 GB/s (1.2 TB/s); byte definition 1 GB = 1e9 bytes."
+  }
+}

@@ -1,0 +1,3050 @@
+{
+  "gpu_type": "supernode_gpu",
+  "topology_config": {
+    "node_defaults": {
+      "oam_gpu_type": "supernode_gpu"
+    },
+    "link_defaults": {
+      "pcie_to_oam": {
+        "latency_ns": 1000.0,
+        "bandwidth_bps": 512000000000.0
+      },
+      "cpu_to_nic": {
+        "latency_ns": 1000.0,
+        "bandwidth_bps": 400000000000.0
+      },
+      "nic_to_switch": {
+        "latency_ns": 1000.0,
+        "bandwidth_bps": 400000000000.0
+      },
+      "cpu_to_pcie": {
+        "latency_ns": 1000.0,
+        "bandwidth_bps": 512000000000.0
+      },
+      "inter_board_fabric": {
+        "latency_ns": 1000.0,
+        "bandwidth_bps": 512000000000.0
+      },
+      "pcie_to_inter_board": {
+        "latency_ns": 2000.0,
+        "bandwidth_bps": 512000000000.0
+      }
+    }
+  },
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "name": "supernode_64gpu_inter_board_pcie_hub"
+  },
+  "nodes": [
+    {
+      "id": "cpu_0_0",
+      "role": "cpu",
+      "board": "board_0",
+      "layer": "cpu",
+      "label": "CPU 00-0"
+    },
+    {
+      "id": "nic_0",
+      "role": "nic",
+      "board": "board_0",
+      "layer": "network",
+      "label": "NIC 00"
+    },
+    {
+      "id": "cpu_0_1",
+      "role": "cpu",
+      "board": "board_0",
+      "layer": "cpu",
+      "label": "CPU 00-1"
+    },
+    {
+      "id": "pcie_sw_0_0",
+      "role": "switch",
+      "board": "board_0",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 000"
+    },
+    {
+      "id": "pcie_sw_0_1",
+      "role": "switch",
+      "board": "board_0",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 001"
+    },
+    {
+      "id": "pcie_sw_0_2",
+      "role": "switch",
+      "board": "board_0",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 002"
+    },
+    {
+      "id": "pcie_sw_0_3",
+      "role": "switch",
+      "board": "board_0",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 003"
+    },
+    {
+      "id": "oam_0_0",
+      "role": "compute_device",
+      "board": "board_0",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 00-0"
+    },
+    {
+      "id": "oam_0_1",
+      "role": "compute_device",
+      "board": "board_0",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 00-1"
+    },
+    {
+      "id": "oam_0_2",
+      "role": "compute_device",
+      "board": "board_0",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 00-2"
+    },
+    {
+      "id": "oam_0_3",
+      "role": "compute_device",
+      "board": "board_0",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 00-3"
+    },
+    {
+      "id": "oam_0_4",
+      "role": "compute_device",
+      "board": "board_0",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 00-4"
+    },
+    {
+      "id": "oam_0_5",
+      "role": "compute_device",
+      "board": "board_0",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 00-5"
+    },
+    {
+      "id": "oam_0_6",
+      "role": "compute_device",
+      "board": "board_0",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 00-6"
+    },
+    {
+      "id": "oam_0_7",
+      "role": "compute_device",
+      "board": "board_0",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 00-7"
+    },
+    {
+      "id": "cpu_1_0",
+      "role": "cpu",
+      "board": "board_1",
+      "layer": "cpu",
+      "label": "CPU 01-0"
+    },
+    {
+      "id": "nic_1",
+      "role": "nic",
+      "board": "board_1",
+      "layer": "network",
+      "label": "NIC 01"
+    },
+    {
+      "id": "cpu_1_1",
+      "role": "cpu",
+      "board": "board_1",
+      "layer": "cpu",
+      "label": "CPU 01-1"
+    },
+    {
+      "id": "pcie_sw_1_0",
+      "role": "switch",
+      "board": "board_1",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 010"
+    },
+    {
+      "id": "pcie_sw_1_1",
+      "role": "switch",
+      "board": "board_1",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 011"
+    },
+    {
+      "id": "pcie_sw_1_2",
+      "role": "switch",
+      "board": "board_1",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 012"
+    },
+    {
+      "id": "pcie_sw_1_3",
+      "role": "switch",
+      "board": "board_1",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 013"
+    },
+    {
+      "id": "oam_1_0",
+      "role": "compute_device",
+      "board": "board_1",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 01-0"
+    },
+    {
+      "id": "oam_1_1",
+      "role": "compute_device",
+      "board": "board_1",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 01-1"
+    },
+    {
+      "id": "oam_1_2",
+      "role": "compute_device",
+      "board": "board_1",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 01-2"
+    },
+    {
+      "id": "oam_1_3",
+      "role": "compute_device",
+      "board": "board_1",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 01-3"
+    },
+    {
+      "id": "oam_1_4",
+      "role": "compute_device",
+      "board": "board_1",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 01-4"
+    },
+    {
+      "id": "oam_1_5",
+      "role": "compute_device",
+      "board": "board_1",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 01-5"
+    },
+    {
+      "id": "oam_1_6",
+      "role": "compute_device",
+      "board": "board_1",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 01-6"
+    },
+    {
+      "id": "oam_1_7",
+      "role": "compute_device",
+      "board": "board_1",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 01-7"
+    },
+    {
+      "id": "cpu_2_0",
+      "role": "cpu",
+      "board": "board_2",
+      "layer": "cpu",
+      "label": "CPU 02-0"
+    },
+    {
+      "id": "nic_2",
+      "role": "nic",
+      "board": "board_2",
+      "layer": "network",
+      "label": "NIC 02"
+    },
+    {
+      "id": "cpu_2_1",
+      "role": "cpu",
+      "board": "board_2",
+      "layer": "cpu",
+      "label": "CPU 02-1"
+    },
+    {
+      "id": "pcie_sw_2_0",
+      "role": "switch",
+      "board": "board_2",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 020"
+    },
+    {
+      "id": "pcie_sw_2_1",
+      "role": "switch",
+      "board": "board_2",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 021"
+    },
+    {
+      "id": "pcie_sw_2_2",
+      "role": "switch",
+      "board": "board_2",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 022"
+    },
+    {
+      "id": "pcie_sw_2_3",
+      "role": "switch",
+      "board": "board_2",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 023"
+    },
+    {
+      "id": "oam_2_0",
+      "role": "compute_device",
+      "board": "board_2",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 02-0"
+    },
+    {
+      "id": "oam_2_1",
+      "role": "compute_device",
+      "board": "board_2",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 02-1"
+    },
+    {
+      "id": "oam_2_2",
+      "role": "compute_device",
+      "board": "board_2",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 02-2"
+    },
+    {
+      "id": "oam_2_3",
+      "role": "compute_device",
+      "board": "board_2",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 02-3"
+    },
+    {
+      "id": "oam_2_4",
+      "role": "compute_device",
+      "board": "board_2",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 02-4"
+    },
+    {
+      "id": "oam_2_5",
+      "role": "compute_device",
+      "board": "board_2",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 02-5"
+    },
+    {
+      "id": "oam_2_6",
+      "role": "compute_device",
+      "board": "board_2",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 02-6"
+    },
+    {
+      "id": "oam_2_7",
+      "role": "compute_device",
+      "board": "board_2",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 02-7"
+    },
+    {
+      "id": "cpu_3_0",
+      "role": "cpu",
+      "board": "board_3",
+      "layer": "cpu",
+      "label": "CPU 03-0"
+    },
+    {
+      "id": "nic_3",
+      "role": "nic",
+      "board": "board_3",
+      "layer": "network",
+      "label": "NIC 03"
+    },
+    {
+      "id": "cpu_3_1",
+      "role": "cpu",
+      "board": "board_3",
+      "layer": "cpu",
+      "label": "CPU 03-1"
+    },
+    {
+      "id": "pcie_sw_3_0",
+      "role": "switch",
+      "board": "board_3",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 030"
+    },
+    {
+      "id": "pcie_sw_3_1",
+      "role": "switch",
+      "board": "board_3",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 031"
+    },
+    {
+      "id": "pcie_sw_3_2",
+      "role": "switch",
+      "board": "board_3",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 032"
+    },
+    {
+      "id": "pcie_sw_3_3",
+      "role": "switch",
+      "board": "board_3",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 033"
+    },
+    {
+      "id": "oam_3_0",
+      "role": "compute_device",
+      "board": "board_3",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 03-0"
+    },
+    {
+      "id": "oam_3_1",
+      "role": "compute_device",
+      "board": "board_3",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 03-1"
+    },
+    {
+      "id": "oam_3_2",
+      "role": "compute_device",
+      "board": "board_3",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 03-2"
+    },
+    {
+      "id": "oam_3_3",
+      "role": "compute_device",
+      "board": "board_3",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 03-3"
+    },
+    {
+      "id": "oam_3_4",
+      "role": "compute_device",
+      "board": "board_3",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 03-4"
+    },
+    {
+      "id": "oam_3_5",
+      "role": "compute_device",
+      "board": "board_3",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 03-5"
+    },
+    {
+      "id": "oam_3_6",
+      "role": "compute_device",
+      "board": "board_3",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 03-6"
+    },
+    {
+      "id": "oam_3_7",
+      "role": "compute_device",
+      "board": "board_3",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 03-7"
+    },
+    {
+      "id": "cpu_4_0",
+      "role": "cpu",
+      "board": "board_4",
+      "layer": "cpu",
+      "label": "CPU 04-0"
+    },
+    {
+      "id": "nic_4",
+      "role": "nic",
+      "board": "board_4",
+      "layer": "network",
+      "label": "NIC 04"
+    },
+    {
+      "id": "cpu_4_1",
+      "role": "cpu",
+      "board": "board_4",
+      "layer": "cpu",
+      "label": "CPU 04-1"
+    },
+    {
+      "id": "pcie_sw_4_0",
+      "role": "switch",
+      "board": "board_4",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 040"
+    },
+    {
+      "id": "pcie_sw_4_1",
+      "role": "switch",
+      "board": "board_4",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 041"
+    },
+    {
+      "id": "pcie_sw_4_2",
+      "role": "switch",
+      "board": "board_4",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 042"
+    },
+    {
+      "id": "pcie_sw_4_3",
+      "role": "switch",
+      "board": "board_4",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 043"
+    },
+    {
+      "id": "oam_4_0",
+      "role": "compute_device",
+      "board": "board_4",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 04-0"
+    },
+    {
+      "id": "oam_4_1",
+      "role": "compute_device",
+      "board": "board_4",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 04-1"
+    },
+    {
+      "id": "oam_4_2",
+      "role": "compute_device",
+      "board": "board_4",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 04-2"
+    },
+    {
+      "id": "oam_4_3",
+      "role": "compute_device",
+      "board": "board_4",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 04-3"
+    },
+    {
+      "id": "oam_4_4",
+      "role": "compute_device",
+      "board": "board_4",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 04-4"
+    },
+    {
+      "id": "oam_4_5",
+      "role": "compute_device",
+      "board": "board_4",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 04-5"
+    },
+    {
+      "id": "oam_4_6",
+      "role": "compute_device",
+      "board": "board_4",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 04-6"
+    },
+    {
+      "id": "oam_4_7",
+      "role": "compute_device",
+      "board": "board_4",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 04-7"
+    },
+    {
+      "id": "cpu_5_0",
+      "role": "cpu",
+      "board": "board_5",
+      "layer": "cpu",
+      "label": "CPU 05-0"
+    },
+    {
+      "id": "nic_5",
+      "role": "nic",
+      "board": "board_5",
+      "layer": "network",
+      "label": "NIC 05"
+    },
+    {
+      "id": "cpu_5_1",
+      "role": "cpu",
+      "board": "board_5",
+      "layer": "cpu",
+      "label": "CPU 05-1"
+    },
+    {
+      "id": "pcie_sw_5_0",
+      "role": "switch",
+      "board": "board_5",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 050"
+    },
+    {
+      "id": "pcie_sw_5_1",
+      "role": "switch",
+      "board": "board_5",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 051"
+    },
+    {
+      "id": "pcie_sw_5_2",
+      "role": "switch",
+      "board": "board_5",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 052"
+    },
+    {
+      "id": "pcie_sw_5_3",
+      "role": "switch",
+      "board": "board_5",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 053"
+    },
+    {
+      "id": "oam_5_0",
+      "role": "compute_device",
+      "board": "board_5",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 05-0"
+    },
+    {
+      "id": "oam_5_1",
+      "role": "compute_device",
+      "board": "board_5",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 05-1"
+    },
+    {
+      "id": "oam_5_2",
+      "role": "compute_device",
+      "board": "board_5",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 05-2"
+    },
+    {
+      "id": "oam_5_3",
+      "role": "compute_device",
+      "board": "board_5",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 05-3"
+    },
+    {
+      "id": "oam_5_4",
+      "role": "compute_device",
+      "board": "board_5",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 05-4"
+    },
+    {
+      "id": "oam_5_5",
+      "role": "compute_device",
+      "board": "board_5",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 05-5"
+    },
+    {
+      "id": "oam_5_6",
+      "role": "compute_device",
+      "board": "board_5",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 05-6"
+    },
+    {
+      "id": "oam_5_7",
+      "role": "compute_device",
+      "board": "board_5",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 05-7"
+    },
+    {
+      "id": "cpu_6_0",
+      "role": "cpu",
+      "board": "board_6",
+      "layer": "cpu",
+      "label": "CPU 06-0"
+    },
+    {
+      "id": "nic_6",
+      "role": "nic",
+      "board": "board_6",
+      "layer": "network",
+      "label": "NIC 06"
+    },
+    {
+      "id": "cpu_6_1",
+      "role": "cpu",
+      "board": "board_6",
+      "layer": "cpu",
+      "label": "CPU 06-1"
+    },
+    {
+      "id": "pcie_sw_6_0",
+      "role": "switch",
+      "board": "board_6",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 060"
+    },
+    {
+      "id": "pcie_sw_6_1",
+      "role": "switch",
+      "board": "board_6",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 061"
+    },
+    {
+      "id": "pcie_sw_6_2",
+      "role": "switch",
+      "board": "board_6",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 062"
+    },
+    {
+      "id": "pcie_sw_6_3",
+      "role": "switch",
+      "board": "board_6",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 063"
+    },
+    {
+      "id": "oam_6_0",
+      "role": "compute_device",
+      "board": "board_6",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 06-0"
+    },
+    {
+      "id": "oam_6_1",
+      "role": "compute_device",
+      "board": "board_6",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 06-1"
+    },
+    {
+      "id": "oam_6_2",
+      "role": "compute_device",
+      "board": "board_6",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 06-2"
+    },
+    {
+      "id": "oam_6_3",
+      "role": "compute_device",
+      "board": "board_6",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 06-3"
+    },
+    {
+      "id": "oam_6_4",
+      "role": "compute_device",
+      "board": "board_6",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 06-4"
+    },
+    {
+      "id": "oam_6_5",
+      "role": "compute_device",
+      "board": "board_6",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 06-5"
+    },
+    {
+      "id": "oam_6_6",
+      "role": "compute_device",
+      "board": "board_6",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 06-6"
+    },
+    {
+      "id": "oam_6_7",
+      "role": "compute_device",
+      "board": "board_6",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 06-7"
+    },
+    {
+      "id": "cpu_7_0",
+      "role": "cpu",
+      "board": "board_7",
+      "layer": "cpu",
+      "label": "CPU 07-0"
+    },
+    {
+      "id": "nic_7",
+      "role": "nic",
+      "board": "board_7",
+      "layer": "network",
+      "label": "NIC 07"
+    },
+    {
+      "id": "cpu_7_1",
+      "role": "cpu",
+      "board": "board_7",
+      "layer": "cpu",
+      "label": "CPU 07-1"
+    },
+    {
+      "id": "pcie_sw_7_0",
+      "role": "switch",
+      "board": "board_7",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 070"
+    },
+    {
+      "id": "pcie_sw_7_1",
+      "role": "switch",
+      "board": "board_7",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 071"
+    },
+    {
+      "id": "pcie_sw_7_2",
+      "role": "switch",
+      "board": "board_7",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 072"
+    },
+    {
+      "id": "pcie_sw_7_3",
+      "role": "switch",
+      "board": "board_7",
+      "layer": "pcie",
+      "module_type": "pcie_sw",
+      "label": "PCIe SW 89104 073"
+    },
+    {
+      "id": "oam_7_0",
+      "role": "compute_device",
+      "board": "board_7",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 07-0"
+    },
+    {
+      "id": "oam_7_1",
+      "role": "compute_device",
+      "board": "board_7",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 07-1"
+    },
+    {
+      "id": "oam_7_2",
+      "role": "compute_device",
+      "board": "board_7",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 07-2"
+    },
+    {
+      "id": "oam_7_3",
+      "role": "compute_device",
+      "board": "board_7",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 07-3"
+    },
+    {
+      "id": "oam_7_4",
+      "role": "compute_device",
+      "board": "board_7",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 07-4"
+    },
+    {
+      "id": "oam_7_5",
+      "role": "compute_device",
+      "board": "board_7",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 07-5"
+    },
+    {
+      "id": "oam_7_6",
+      "role": "compute_device",
+      "board": "board_7",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 07-6"
+    },
+    {
+      "id": "oam_7_7",
+      "role": "compute_device",
+      "board": "board_7",
+      "layer": "oam",
+      "module_type": "oam",
+      "label": "OAM 07-7"
+    },
+    {
+      "id": "inter_board_pcie_0",
+      "role": "switch",
+      "layer": "inter_board_pcie",
+      "module_type": "pcie_sw",
+      "bridge_lane": 0,
+      "label": "PCIe SW 89144 00"
+    },
+    {
+      "id": "inter_board_pcie_1",
+      "role": "switch",
+      "layer": "inter_board_pcie",
+      "module_type": "pcie_sw",
+      "bridge_lane": 1,
+      "label": "PCIe SW 89144 01"
+    },
+    {
+      "id": "inter_board_pcie_2",
+      "role": "switch",
+      "layer": "inter_board_pcie",
+      "module_type": "pcie_sw",
+      "bridge_lane": 2,
+      "label": "PCIe SW 89144 02"
+    },
+    {
+      "id": "inter_board_pcie_3",
+      "role": "switch",
+      "layer": "inter_board_pcie",
+      "module_type": "pcie_sw",
+      "bridge_lane": 3,
+      "label": "PCIe SW 89144 03"
+    },
+    {
+      "id": "inter_board_pcie_4",
+      "role": "switch",
+      "layer": "inter_board_pcie",
+      "module_type": "pcie_sw",
+      "bridge_lane": 4,
+      "label": "PCIe SW 89144 04"
+    },
+    {
+      "id": "inter_board_pcie_5",
+      "role": "switch",
+      "layer": "inter_board_pcie",
+      "module_type": "pcie_sw",
+      "bridge_lane": 5,
+      "label": "PCIe SW 89144 05"
+    },
+    {
+      "id": "inter_board_pcie_6",
+      "role": "switch",
+      "layer": "inter_board_pcie",
+      "module_type": "pcie_sw",
+      "bridge_lane": 6,
+      "label": "PCIe SW 89144 06"
+    },
+    {
+      "id": "inter_board_pcie_7",
+      "role": "switch",
+      "layer": "inter_board_pcie",
+      "module_type": "pcie_sw",
+      "bridge_lane": 7,
+      "label": "PCIe SW 89144 07"
+    },
+    {
+      "id": "external_nic_switch_0",
+      "role": "switch",
+      "layer": "network",
+      "module_type": "network_switch",
+      "label": "External NIC Switch 0"
+    }
+  ],
+  "links": [
+    {
+      "source": "nic_0",
+      "target": "external_nic_switch_0",
+      "link_type": "nic_to_switch"
+    },
+    {
+      "source": "nic_1",
+      "target": "external_nic_switch_0",
+      "link_type": "nic_to_switch"
+    },
+    {
+      "source": "nic_2",
+      "target": "external_nic_switch_0",
+      "link_type": "nic_to_switch"
+    },
+    {
+      "source": "nic_3",
+      "target": "external_nic_switch_0",
+      "link_type": "nic_to_switch"
+    },
+    {
+      "source": "nic_4",
+      "target": "external_nic_switch_0",
+      "link_type": "nic_to_switch"
+    },
+    {
+      "source": "nic_5",
+      "target": "external_nic_switch_0",
+      "link_type": "nic_to_switch"
+    },
+    {
+      "source": "nic_6",
+      "target": "external_nic_switch_0",
+      "link_type": "nic_to_switch"
+    },
+    {
+      "source": "nic_7",
+      "target": "external_nic_switch_0",
+      "link_type": "nic_to_switch"
+    },
+    {
+      "source": "cpu_0_0",
+      "target": "pcie_sw_0_0",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_0_0",
+      "target": "nic_0",
+      "link_type": "cpu_to_nic"
+    },
+    {
+      "source": "cpu_0_0",
+      "target": "pcie_sw_0_1",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_0_1",
+      "target": "pcie_sw_0_2",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_0_1",
+      "target": "pcie_sw_0_3",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "pcie_sw_0_0",
+      "target": "oam_0_0",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_0_0",
+      "target": "oam_0_1",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_0_1",
+      "target": "oam_0_2",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_0_1",
+      "target": "oam_0_3",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_0_2",
+      "target": "oam_0_4",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_0_2",
+      "target": "oam_0_5",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_0_3",
+      "target": "oam_0_6",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_0_3",
+      "target": "oam_0_7",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "oam_0_0",
+      "target": "oam_0_1",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_0",
+      "target": "oam_0_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_0",
+      "target": "oam_0_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_0",
+      "target": "oam_0_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_0",
+      "target": "oam_0_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_0",
+      "target": "oam_0_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_0",
+      "target": "oam_0_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_1",
+      "target": "oam_0_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_1",
+      "target": "oam_0_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_1",
+      "target": "oam_0_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_1",
+      "target": "oam_0_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_1",
+      "target": "oam_0_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_1",
+      "target": "oam_0_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_2",
+      "target": "oam_0_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_2",
+      "target": "oam_0_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_2",
+      "target": "oam_0_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_2",
+      "target": "oam_0_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_2",
+      "target": "oam_0_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_3",
+      "target": "oam_0_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_3",
+      "target": "oam_0_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_3",
+      "target": "oam_0_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_3",
+      "target": "oam_0_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_4",
+      "target": "oam_0_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_4",
+      "target": "oam_0_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_4",
+      "target": "oam_0_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_5",
+      "target": "oam_0_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_5",
+      "target": "oam_0_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_0_6",
+      "target": "oam_0_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "cpu_1_0",
+      "target": "pcie_sw_1_0",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_1_0",
+      "target": "nic_1",
+      "link_type": "cpu_to_nic"
+    },
+    {
+      "source": "cpu_1_0",
+      "target": "pcie_sw_1_1",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_1_1",
+      "target": "pcie_sw_1_2",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_1_1",
+      "target": "pcie_sw_1_3",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "pcie_sw_1_0",
+      "target": "oam_1_0",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_1_0",
+      "target": "oam_1_1",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_1_1",
+      "target": "oam_1_2",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_1_1",
+      "target": "oam_1_3",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_1_2",
+      "target": "oam_1_4",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_1_2",
+      "target": "oam_1_5",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_1_3",
+      "target": "oam_1_6",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_1_3",
+      "target": "oam_1_7",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "oam_1_0",
+      "target": "oam_1_1",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_0",
+      "target": "oam_1_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_0",
+      "target": "oam_1_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_0",
+      "target": "oam_1_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_0",
+      "target": "oam_1_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_0",
+      "target": "oam_1_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_0",
+      "target": "oam_1_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_1",
+      "target": "oam_1_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_1",
+      "target": "oam_1_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_1",
+      "target": "oam_1_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_1",
+      "target": "oam_1_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_1",
+      "target": "oam_1_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_1",
+      "target": "oam_1_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_2",
+      "target": "oam_1_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_2",
+      "target": "oam_1_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_2",
+      "target": "oam_1_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_2",
+      "target": "oam_1_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_2",
+      "target": "oam_1_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_3",
+      "target": "oam_1_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_3",
+      "target": "oam_1_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_3",
+      "target": "oam_1_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_3",
+      "target": "oam_1_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_4",
+      "target": "oam_1_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_4",
+      "target": "oam_1_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_4",
+      "target": "oam_1_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_5",
+      "target": "oam_1_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_5",
+      "target": "oam_1_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_1_6",
+      "target": "oam_1_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "cpu_2_0",
+      "target": "pcie_sw_2_0",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_2_0",
+      "target": "nic_2",
+      "link_type": "cpu_to_nic"
+    },
+    {
+      "source": "cpu_2_0",
+      "target": "pcie_sw_2_1",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_2_1",
+      "target": "pcie_sw_2_2",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_2_1",
+      "target": "pcie_sw_2_3",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "pcie_sw_2_0",
+      "target": "oam_2_0",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_2_0",
+      "target": "oam_2_1",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_2_1",
+      "target": "oam_2_2",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_2_1",
+      "target": "oam_2_3",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_2_2",
+      "target": "oam_2_4",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_2_2",
+      "target": "oam_2_5",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_2_3",
+      "target": "oam_2_6",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_2_3",
+      "target": "oam_2_7",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "oam_2_0",
+      "target": "oam_2_1",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_0",
+      "target": "oam_2_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_0",
+      "target": "oam_2_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_0",
+      "target": "oam_2_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_0",
+      "target": "oam_2_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_0",
+      "target": "oam_2_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_0",
+      "target": "oam_2_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_1",
+      "target": "oam_2_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_1",
+      "target": "oam_2_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_1",
+      "target": "oam_2_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_1",
+      "target": "oam_2_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_1",
+      "target": "oam_2_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_1",
+      "target": "oam_2_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_2",
+      "target": "oam_2_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_2",
+      "target": "oam_2_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_2",
+      "target": "oam_2_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_2",
+      "target": "oam_2_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_2",
+      "target": "oam_2_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_3",
+      "target": "oam_2_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_3",
+      "target": "oam_2_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_3",
+      "target": "oam_2_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_3",
+      "target": "oam_2_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_4",
+      "target": "oam_2_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_4",
+      "target": "oam_2_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_4",
+      "target": "oam_2_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_5",
+      "target": "oam_2_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_5",
+      "target": "oam_2_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_2_6",
+      "target": "oam_2_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "cpu_3_0",
+      "target": "pcie_sw_3_0",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_3_0",
+      "target": "nic_3",
+      "link_type": "cpu_to_nic"
+    },
+    {
+      "source": "cpu_3_0",
+      "target": "pcie_sw_3_1",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_3_1",
+      "target": "pcie_sw_3_2",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_3_1",
+      "target": "pcie_sw_3_3",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "pcie_sw_3_0",
+      "target": "oam_3_0",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_3_0",
+      "target": "oam_3_1",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_3_1",
+      "target": "oam_3_2",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_3_1",
+      "target": "oam_3_3",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_3_2",
+      "target": "oam_3_4",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_3_2",
+      "target": "oam_3_5",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_3_3",
+      "target": "oam_3_6",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_3_3",
+      "target": "oam_3_7",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "oam_3_0",
+      "target": "oam_3_1",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_0",
+      "target": "oam_3_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_0",
+      "target": "oam_3_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_0",
+      "target": "oam_3_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_0",
+      "target": "oam_3_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_0",
+      "target": "oam_3_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_0",
+      "target": "oam_3_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_1",
+      "target": "oam_3_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_1",
+      "target": "oam_3_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_1",
+      "target": "oam_3_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_1",
+      "target": "oam_3_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_1",
+      "target": "oam_3_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_1",
+      "target": "oam_3_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_2",
+      "target": "oam_3_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_2",
+      "target": "oam_3_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_2",
+      "target": "oam_3_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_2",
+      "target": "oam_3_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_2",
+      "target": "oam_3_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_3",
+      "target": "oam_3_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_3",
+      "target": "oam_3_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_3",
+      "target": "oam_3_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_3",
+      "target": "oam_3_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_4",
+      "target": "oam_3_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_4",
+      "target": "oam_3_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_4",
+      "target": "oam_3_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_5",
+      "target": "oam_3_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_5",
+      "target": "oam_3_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_3_6",
+      "target": "oam_3_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "cpu_4_0",
+      "target": "pcie_sw_4_0",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_4_0",
+      "target": "nic_4",
+      "link_type": "cpu_to_nic"
+    },
+    {
+      "source": "cpu_4_0",
+      "target": "pcie_sw_4_1",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_4_1",
+      "target": "pcie_sw_4_2",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_4_1",
+      "target": "pcie_sw_4_3",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "pcie_sw_4_0",
+      "target": "oam_4_0",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_4_0",
+      "target": "oam_4_1",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_4_1",
+      "target": "oam_4_2",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_4_1",
+      "target": "oam_4_3",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_4_2",
+      "target": "oam_4_4",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_4_2",
+      "target": "oam_4_5",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_4_3",
+      "target": "oam_4_6",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_4_3",
+      "target": "oam_4_7",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "oam_4_0",
+      "target": "oam_4_1",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_0",
+      "target": "oam_4_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_0",
+      "target": "oam_4_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_0",
+      "target": "oam_4_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_0",
+      "target": "oam_4_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_0",
+      "target": "oam_4_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_0",
+      "target": "oam_4_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_1",
+      "target": "oam_4_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_1",
+      "target": "oam_4_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_1",
+      "target": "oam_4_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_1",
+      "target": "oam_4_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_1",
+      "target": "oam_4_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_1",
+      "target": "oam_4_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_2",
+      "target": "oam_4_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_2",
+      "target": "oam_4_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_2",
+      "target": "oam_4_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_2",
+      "target": "oam_4_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_2",
+      "target": "oam_4_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_3",
+      "target": "oam_4_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_3",
+      "target": "oam_4_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_3",
+      "target": "oam_4_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_3",
+      "target": "oam_4_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_4",
+      "target": "oam_4_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_4",
+      "target": "oam_4_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_4",
+      "target": "oam_4_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_5",
+      "target": "oam_4_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_5",
+      "target": "oam_4_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_4_6",
+      "target": "oam_4_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "cpu_5_0",
+      "target": "pcie_sw_5_0",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_5_0",
+      "target": "nic_5",
+      "link_type": "cpu_to_nic"
+    },
+    {
+      "source": "cpu_5_0",
+      "target": "pcie_sw_5_1",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_5_1",
+      "target": "pcie_sw_5_2",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_5_1",
+      "target": "pcie_sw_5_3",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "pcie_sw_5_0",
+      "target": "oam_5_0",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_5_0",
+      "target": "oam_5_1",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_5_1",
+      "target": "oam_5_2",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_5_1",
+      "target": "oam_5_3",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_5_2",
+      "target": "oam_5_4",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_5_2",
+      "target": "oam_5_5",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_5_3",
+      "target": "oam_5_6",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_5_3",
+      "target": "oam_5_7",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "oam_5_0",
+      "target": "oam_5_1",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_0",
+      "target": "oam_5_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_0",
+      "target": "oam_5_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_0",
+      "target": "oam_5_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_0",
+      "target": "oam_5_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_0",
+      "target": "oam_5_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_0",
+      "target": "oam_5_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_1",
+      "target": "oam_5_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_1",
+      "target": "oam_5_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_1",
+      "target": "oam_5_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_1",
+      "target": "oam_5_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_1",
+      "target": "oam_5_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_1",
+      "target": "oam_5_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_2",
+      "target": "oam_5_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_2",
+      "target": "oam_5_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_2",
+      "target": "oam_5_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_2",
+      "target": "oam_5_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_2",
+      "target": "oam_5_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_3",
+      "target": "oam_5_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_3",
+      "target": "oam_5_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_3",
+      "target": "oam_5_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_3",
+      "target": "oam_5_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_4",
+      "target": "oam_5_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_4",
+      "target": "oam_5_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_4",
+      "target": "oam_5_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_5",
+      "target": "oam_5_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_5",
+      "target": "oam_5_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_5_6",
+      "target": "oam_5_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "cpu_6_0",
+      "target": "pcie_sw_6_0",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_6_0",
+      "target": "nic_6",
+      "link_type": "cpu_to_nic"
+    },
+    {
+      "source": "cpu_6_0",
+      "target": "pcie_sw_6_1",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_6_1",
+      "target": "pcie_sw_6_2",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_6_1",
+      "target": "pcie_sw_6_3",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "pcie_sw_6_0",
+      "target": "oam_6_0",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_6_0",
+      "target": "oam_6_1",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_6_1",
+      "target": "oam_6_2",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_6_1",
+      "target": "oam_6_3",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_6_2",
+      "target": "oam_6_4",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_6_2",
+      "target": "oam_6_5",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_6_3",
+      "target": "oam_6_6",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_6_3",
+      "target": "oam_6_7",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "oam_6_0",
+      "target": "oam_6_1",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_0",
+      "target": "oam_6_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_0",
+      "target": "oam_6_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_0",
+      "target": "oam_6_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_0",
+      "target": "oam_6_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_0",
+      "target": "oam_6_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_0",
+      "target": "oam_6_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_1",
+      "target": "oam_6_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_1",
+      "target": "oam_6_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_1",
+      "target": "oam_6_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_1",
+      "target": "oam_6_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_1",
+      "target": "oam_6_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_1",
+      "target": "oam_6_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_2",
+      "target": "oam_6_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_2",
+      "target": "oam_6_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_2",
+      "target": "oam_6_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_2",
+      "target": "oam_6_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_2",
+      "target": "oam_6_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_3",
+      "target": "oam_6_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_3",
+      "target": "oam_6_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_3",
+      "target": "oam_6_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_3",
+      "target": "oam_6_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_4",
+      "target": "oam_6_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_4",
+      "target": "oam_6_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_4",
+      "target": "oam_6_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_5",
+      "target": "oam_6_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_5",
+      "target": "oam_6_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_6_6",
+      "target": "oam_6_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "cpu_7_0",
+      "target": "pcie_sw_7_0",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_7_0",
+      "target": "nic_7",
+      "link_type": "cpu_to_nic"
+    },
+    {
+      "source": "cpu_7_0",
+      "target": "pcie_sw_7_1",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_7_1",
+      "target": "pcie_sw_7_2",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "cpu_7_1",
+      "target": "pcie_sw_7_3",
+      "link_type": "cpu_to_pcie"
+    },
+    {
+      "source": "pcie_sw_7_0",
+      "target": "oam_7_0",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_7_0",
+      "target": "oam_7_1",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_7_1",
+      "target": "oam_7_2",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_7_1",
+      "target": "oam_7_3",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_7_2",
+      "target": "oam_7_4",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_7_2",
+      "target": "oam_7_5",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_7_3",
+      "target": "oam_7_6",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "pcie_sw_7_3",
+      "target": "oam_7_7",
+      "link_type": "pcie_to_oam"
+    },
+    {
+      "source": "oam_7_0",
+      "target": "oam_7_1",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_0",
+      "target": "oam_7_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_0",
+      "target": "oam_7_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_0",
+      "target": "oam_7_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_0",
+      "target": "oam_7_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_0",
+      "target": "oam_7_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_0",
+      "target": "oam_7_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_1",
+      "target": "oam_7_2",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_1",
+      "target": "oam_7_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_1",
+      "target": "oam_7_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_1",
+      "target": "oam_7_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_1",
+      "target": "oam_7_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_1",
+      "target": "oam_7_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_2",
+      "target": "oam_7_3",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_2",
+      "target": "oam_7_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_2",
+      "target": "oam_7_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_2",
+      "target": "oam_7_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_2",
+      "target": "oam_7_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_3",
+      "target": "oam_7_4",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_3",
+      "target": "oam_7_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_3",
+      "target": "oam_7_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_3",
+      "target": "oam_7_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_4",
+      "target": "oam_7_5",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_4",
+      "target": "oam_7_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_4",
+      "target": "oam_7_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_5",
+      "target": "oam_7_6",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_5",
+      "target": "oam_7_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "oam_7_6",
+      "target": "oam_7_7",
+      "link_type": "inter_board_fabric"
+    },
+    {
+      "source": "pcie_sw_0_0",
+      "target": "inter_board_pcie_0",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_1_0",
+      "target": "inter_board_pcie_0",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_2_0",
+      "target": "inter_board_pcie_0",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_3_0",
+      "target": "inter_board_pcie_0",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_4_0",
+      "target": "inter_board_pcie_0",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_5_0",
+      "target": "inter_board_pcie_0",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_6_0",
+      "target": "inter_board_pcie_0",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_7_0",
+      "target": "inter_board_pcie_0",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_0_0",
+      "target": "inter_board_pcie_1",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_1_0",
+      "target": "inter_board_pcie_1",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_2_0",
+      "target": "inter_board_pcie_1",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_3_0",
+      "target": "inter_board_pcie_1",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_4_0",
+      "target": "inter_board_pcie_1",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_5_0",
+      "target": "inter_board_pcie_1",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_6_0",
+      "target": "inter_board_pcie_1",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_7_0",
+      "target": "inter_board_pcie_1",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_0_1",
+      "target": "inter_board_pcie_2",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_1_1",
+      "target": "inter_board_pcie_2",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_2_1",
+      "target": "inter_board_pcie_2",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_3_1",
+      "target": "inter_board_pcie_2",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_4_1",
+      "target": "inter_board_pcie_2",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_5_1",
+      "target": "inter_board_pcie_2",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_6_1",
+      "target": "inter_board_pcie_2",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_7_1",
+      "target": "inter_board_pcie_2",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_0_1",
+      "target": "inter_board_pcie_3",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_1_1",
+      "target": "inter_board_pcie_3",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_2_1",
+      "target": "inter_board_pcie_3",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_3_1",
+      "target": "inter_board_pcie_3",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_4_1",
+      "target": "inter_board_pcie_3",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_5_1",
+      "target": "inter_board_pcie_3",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_6_1",
+      "target": "inter_board_pcie_3",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_7_1",
+      "target": "inter_board_pcie_3",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_0_2",
+      "target": "inter_board_pcie_4",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_1_2",
+      "target": "inter_board_pcie_4",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_2_2",
+      "target": "inter_board_pcie_4",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_3_2",
+      "target": "inter_board_pcie_4",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_4_2",
+      "target": "inter_board_pcie_4",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_5_2",
+      "target": "inter_board_pcie_4",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_6_2",
+      "target": "inter_board_pcie_4",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_7_2",
+      "target": "inter_board_pcie_4",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_0_2",
+      "target": "inter_board_pcie_5",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_1_2",
+      "target": "inter_board_pcie_5",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_2_2",
+      "target": "inter_board_pcie_5",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_3_2",
+      "target": "inter_board_pcie_5",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_4_2",
+      "target": "inter_board_pcie_5",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_5_2",
+      "target": "inter_board_pcie_5",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_6_2",
+      "target": "inter_board_pcie_5",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_7_2",
+      "target": "inter_board_pcie_5",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_0_3",
+      "target": "inter_board_pcie_6",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_1_3",
+      "target": "inter_board_pcie_6",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_2_3",
+      "target": "inter_board_pcie_6",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_3_3",
+      "target": "inter_board_pcie_6",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_4_3",
+      "target": "inter_board_pcie_6",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_5_3",
+      "target": "inter_board_pcie_6",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_6_3",
+      "target": "inter_board_pcie_6",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_7_3",
+      "target": "inter_board_pcie_6",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_0_3",
+      "target": "inter_board_pcie_7",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_1_3",
+      "target": "inter_board_pcie_7",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_2_3",
+      "target": "inter_board_pcie_7",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_3_3",
+      "target": "inter_board_pcie_7",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_4_3",
+      "target": "inter_board_pcie_7",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_5_3",
+      "target": "inter_board_pcie_7",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_6_3",
+      "target": "inter_board_pcie_7",
+      "link_type": "pcie_to_inter_board"
+    },
+    {
+      "source": "pcie_sw_7_3",
+      "target": "inter_board_pcie_7",
+      "link_type": "pcie_to_inter_board"
+    }
+  ]
+}

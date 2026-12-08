@@ -1,0 +1,10 @@
+# Modified by the MServerSim project: removed the upstream Git LFS
+# smudge/clean filters and kept the parquet -text rule.  See
+# THIRD_PARTY_LICENSES.md and docs/third_party/README.md in the repository root.
+#
+# Upstream aiconfigurator declares Git LFS smudge/clean filters here and kept
+# ATTRIBUTIONS.md as an LFS pointer.  The current tree stores that file as a
+# regular Git blob, so the filters are unnecessary and would make `git clone`
+# abort on machines without git-lfs installed.  Older commits may still carry
+# the upstream pointer.  Keep binary assets out of text diffs.
+src/aiconfigurator/systems/**/*.parquet -text

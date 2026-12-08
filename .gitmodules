@@ -1,0 +1,4 @@
+[submodule "simulators/Gem5/cycle_sim/platform"]
+	path = simulators/Gem5/cycle_sim/platform
+	url = https://github.com/gaokai0810/gem5_msim.git
+	branch = stable

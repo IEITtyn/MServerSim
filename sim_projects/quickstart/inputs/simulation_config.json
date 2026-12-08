@@ -1,0 +1,7 @@
+{
+  "compute_simulator": "aiconfigurator",
+  "communication_simulator": "MComm",
+  "generation_stride": 32,
+  "isl": 128,
+  "osl": 88
+}

@@ -1,0 +1,186 @@
+{
+  "gpu_type": "pcie6_x16_gpu",
+  "topology_config": {
+    "node_defaults": {
+      "gpu_type": "pcie6_x16_gpu"
+    },
+    "link_defaults": {
+      "pcie6_x16": {
+        "latency_ns": 250.0,
+        "bandwidth_bps": 1024000000000.0,
+        "pcie_generation": "6.0",
+        "lane_count": 16
+      },
+      "pcie6_x16_x2": {
+        "latency_ns": 250.0,
+        "bandwidth_bps": 2048000000000.0,
+        "pcie_generation": "6.0",
+        "lane_count": 32,
+        "physical_link_count": 2,
+        "physical_link_bandwidth_bps": 1024000000000.0
+      }
+    }
+  },
+  "graph": {
+    "name": "nccl_pcie6_x16_8gpu_dual_switch",
+    "participant_count": 8,
+    "gpus_per_node": 8,
+    "description": "CPU with two PCIe switches, four GPU x16 PCIe 6.0 links per switch, and two parallel x16 PCIe 6.0 inter-switch links."
+  },
+  "nodes": [
+    {
+      "id": "cpu-0",
+      "role": "cpu",
+      "board": "node_0",
+      "layer": "cpu",
+      "label": "CPU"
+    },
+    {
+      "id": "pcie-sw-0",
+      "role": "switch",
+      "board": "node_0",
+      "layer": "pcie",
+      "module_type": "pcie_switch",
+      "label": "SW 0",
+      "hypercast_enabled": false,
+      "in_network_compute_enabled": false,
+      "switch_latency_ns": 10.0
+    },
+    {
+      "id": "pcie-sw-1",
+      "role": "switch",
+      "board": "node_0",
+      "layer": "pcie",
+      "module_type": "pcie_switch",
+      "label": "SW 1",
+      "hypercast_enabled": false,
+      "in_network_compute_enabled": false,
+      "switch_latency_ns": 10.0
+    },
+    {
+      "id": "gpu-0-0",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 0
+    },
+    {
+      "id": "gpu-0-1",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 1
+    },
+    {
+      "id": "gpu-0-2",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 2
+    },
+    {
+      "id": "gpu-0-3",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 3
+    },
+    {
+      "id": "gpu-0-4",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 4
+    },
+    {
+      "id": "gpu-0-5",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 5
+    },
+    {
+      "id": "gpu-0-6",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 6
+    },
+    {
+      "id": "gpu-0-7",
+      "role": "compute_device",
+      "is_compute_device": true,
+      "board": "node_0",
+      "layer": "gpu",
+      "gpu_type": "pcie6_x16_gpu",
+      "rank": 7
+    }
+  ],
+  "links": [
+    {
+      "source": "pcie-sw-0",
+      "target": "pcie-sw-1",
+      "link_type": "pcie6_x16_x2",
+      "display_label": "2 x PCIe 6.0 x16 (aggregate)",
+      "description": "One logical inter-switch edge representing two parallel physical PCIe 6.0 x16 links.",
+      "physical_link_count": 2,
+      "physical_link_lane_count": 16,
+      "physical_link_bandwidth_bps": 1024000000000.0,
+      "aggregate_bandwidth_bps": 2048000000000.0
+    },
+    {
+      "source": "gpu-0-0",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-1",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-2",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-3",
+      "target": "pcie-sw-0",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-4",
+      "target": "pcie-sw-1",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-5",
+      "target": "pcie-sw-1",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-6",
+      "target": "pcie-sw-1",
+      "link_type": "pcie6_x16"
+    },
+    {
+      "source": "gpu-0-7",
+      "target": "pcie-sw-1",
+      "link_type": "pcie6_x16"
+    }
+  ]
+}

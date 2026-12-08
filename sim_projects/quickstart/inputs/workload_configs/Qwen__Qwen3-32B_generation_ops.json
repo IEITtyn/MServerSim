@@ -1,0 +1,224 @@
+{
+  "model_name": "Qwen/Qwen3-32B",
+  "phase": "generation",
+  "backend": "trtllm",
+  "model_config": {
+    "tp_size": 2,
+    "pp_size": 1,
+    "gemm_quant_mode": "bfloat16",
+    "moe_quant_mode": "bfloat16",
+    "kvcache_quant_mode": "bfloat16",
+    "fmha_quant_mode": "bfloat16",
+    "comm_quant_mode": "half",
+    "moe_tp_size": null,
+    "moe_ep_size": null,
+    "attention_dp_size": 1,
+    "workload_distribution": "power_law",
+    "nextn": 0,
+    "nextn_accept_rates": null,
+    "overwrite_num_layers": 0,
+    "sms": 20,
+    "moe_backend": null,
+    "attention_backend": "flashinfer",
+    "enable_wideep": false,
+    "enable_eplb": false,
+    "wideep_num_slots": null
+  },
+  "ops_template": [
+    {
+      "name": "generation_embedding",
+      "class": "Embedding",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 1.0,
+        "row_size": 75968,
+        "column_size": 5120,
+        "weights": 777912320,
+        "empirical_bw_scaling_factor": 0.3
+      }
+    },
+    {
+      "name": "generation_add_norm_1",
+      "class": "ElementWise",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 64.0,
+        "weights": 0.0,
+        "empirical_bw_scaling_factor": 0.8,
+        "dim_in": 10240,
+        "dim_out": 10240,
+        "scale_num_tokens": 1
+      }
+    },
+    {
+      "name": "generation_qkv_gemm",
+      "class": "GEMM",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 64.0,
+        "n": 5120,
+        "k": 5120,
+        "quant_mode": "bfloat16",
+        "weights": 52428800,
+        "scale_num_tokens": 1,
+        "low_precision_input": false
+      }
+    },
+    {
+      "name": "generation_attention",
+      "class": "GenerationAttention",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 64.0,
+        "n": 32,
+        "weights": 0.0,
+        "n_kv": 4,
+        "kv_cache_dtype": "bfloat16",
+        "window_size": 0,
+        "head_size": 128,
+        "use_qk_norm": true
+      }
+    },
+    {
+      "name": "generation_proj_gemm",
+      "class": "GEMM",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 64.0,
+        "n": 5120,
+        "k": 4096,
+        "quant_mode": "bfloat16",
+        "weights": 41943040,
+        "scale_num_tokens": 1,
+        "low_precision_input": true
+      }
+    },
+    {
+      "name": "generation_add_norm_2",
+      "class": "ElementWise",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 64.0,
+        "weights": 0.0,
+        "empirical_bw_scaling_factor": 0.8,
+        "dim_in": 10240,
+        "dim_out": 10240,
+        "scale_num_tokens": 1
+      }
+    },
+    {
+      "name": "generation_gate_ffn1_gemm",
+      "class": "GEMM",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 64.0,
+        "n": 25600,
+        "k": 5120,
+        "quant_mode": "bfloat16",
+        "weights": 262144000,
+        "scale_num_tokens": 1,
+        "low_precision_input": false
+      }
+    },
+    {
+      "name": "generation_act_gate",
+      "class": "ElementWise",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 64.0,
+        "weights": 0.0,
+        "empirical_bw_scaling_factor": 0.8,
+        "dim_in": 25600,
+        "dim_out": 12800,
+        "scale_num_tokens": 1
+      }
+    },
+    {
+      "name": "generation_ffn2_gemm",
+      "class": "GEMM",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 64.0,
+        "n": 5120,
+        "k": 12800,
+        "quant_mode": "bfloat16",
+        "weights": 131072000,
+        "scale_num_tokens": 1,
+        "low_precision_input": true
+      }
+    },
+    {
+      "name": "generation_logits_gemm",
+      "class": "GEMM",
+      "type": "compute",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 1.0,
+        "n": 75968,
+        "k": 5120,
+        "quant_mode": "bfloat16",
+        "weights": 777912320,
+        "scale_num_tokens": 1,
+        "low_precision_input": false
+      }
+    },
+    {
+      "name": "generation_embedding_ar",
+      "class": "CustomAllReduce",
+      "type": "communication",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 1.0,
+        "h": 5120,
+        "weights": 0.0,
+        "pass-through": "default"
+      }
+    },
+    {
+      "name": "generation_ar_1",
+      "class": "CustomAllReduce",
+      "type": "communication",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 64.0,
+        "h": 5120,
+        "weights": 0.0,
+        "pass-through": "default"
+      }
+    },
+    {
+      "name": "generation_ar_2",
+      "class": "CustomAllReduce",
+      "type": "communication",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 64.0,
+        "h": 5120,
+        "weights": 0.0,
+        "pass-through": "default"
+      }
+    },
+    {
+      "name": "generation_p2p",
+      "class": "P2P",
+      "type": "communication",
+      "simulator": "default",
+      "params": {
+        "scale_factor": 0.0,
+        "h": 5120,
+        "bytes_per_element": 2,
+        "weights": 0.0,
+        "pass-through": "default"
+      }
+    }
+  ]
+}

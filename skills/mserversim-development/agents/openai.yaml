@@ -1,0 +1,4 @@
+interface:
+  display_name: "MServerSim Development"
+  short_description: "Run and configure existing MServerSim simulators"
+  default_prompt: "Use $mserversim-development to build, run, or analyze an experiment with an existing MServerSim backend."

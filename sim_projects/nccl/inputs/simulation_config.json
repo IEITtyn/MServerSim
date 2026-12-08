@@ -1,0 +1,8 @@
+{
+  "_compute_simulator_comment": "可选: Gem5, aiconfigurator, analytical",
+  "compute_simulator": "aiconfigurator",
+  "_communication_simulator_comment": "可选: MComm, aiconfigurator, analytical",
+  "communication_simulator": "MComm",
+  "_generation_stride_comment": "generation/decode 仿真的默认 step 合并大小；命令行 --stride 可覆盖",
+  "generation_stride": 32
+}
