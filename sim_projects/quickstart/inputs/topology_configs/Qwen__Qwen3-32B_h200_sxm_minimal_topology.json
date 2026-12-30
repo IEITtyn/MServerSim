@@ -6,11 +6,11 @@
     },
     "link_defaults": {
       "intra_node": {
-        "latency_ns": 10000.0,
+        "latency_ns": 0,
         "bandwidth_bps": 3600000000000.0
       },
       "inter_node": {
-        "latency_ns": 10000.0,
+        "latency_ns": 0,
         "bandwidth_bps": 400000000000.0
       }
     }
@@ -45,7 +45,7 @@
       "source": "gpu-0-0",
       "target": "gpu-0-1",
       "link_type": "intra_node",
-      "latency_ns": 10000.0,
+      "latency_ns": 0,
       "bandwidth_bps": 3600000000000.0
     }
   ]

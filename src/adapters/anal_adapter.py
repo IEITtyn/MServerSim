@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+from pathlib import Path
+from dataclasses import dataclass, replace
 from typing import Any
 
 from simulators.Analytics.analytical_model import (
@@ -51,8 +53,48 @@ def run_analytical_adapter_simulation(request: AnalyticalAdapterRequest) -> dict
     if request.op_type in {"compute", "fallback"}:
         return _run_analytical_fallback_or_compute(request)
     if request.op_type == "communication":
-        return run_analytical_communication_model(request)
+        return _run_communication(request)
     raise ValueError(f"Unsupported analytical op_type: {request.op_type!r}")
+
+
+def _run_communication(request: AnalyticalAdapterRequest) -> dict[str, Any]:
+    """Resolve missing transport inputs for a single direct two-rank domain."""
+    from simulators.Analytics.analytical_model import (
+        _resolve_bandwidth_bytes_per_s, _resolve_latency_seconds, _resolve_payload_bytes,
+    )
+
+    runtime = request.runtime_kwargs
+    path = runtime.get("topology_config")
+    if not path or request.op_class not in {"CustomAllReduce", "P2P"}:
+        return run_analytical_communication_model(request)
+    if all(resolve(request) is not None for resolve in
+           (_resolve_latency_seconds, _resolve_payload_bytes, _resolve_bandwidth_bytes_per_s)):
+        return run_analytical_communication_model(request)
+
+    topology = json.loads(Path(path).read_text(encoding="utf-8"))
+    ids = {n["id"] for n in topology["nodes"] if n["role"] == "compute_device"}
+    links = [e for e in topology["links"] if {e["source"], e["target"]} == ids]
+    if len(ids) != 2 or len(links) != 1:
+        raise ValueError("Analytical communication requires explicit inputs or one direct two-GPU link")
+    link = links[0]
+    params = dict(request.params)
+    repeats = float(params.get("scale_factor", 1))
+    if repeats < 0:
+        raise ValueError("Invalid negative communication scale_factor")
+    if _resolve_latency_seconds(request) is None:
+        params["latency_ns"] = float(link["latency_ns"]) * repeats
+    if _resolve_bandwidth_bytes_per_s(request) is None:
+        params["bandwidth_bps"] = link["bandwidth_bps"]
+    if _resolve_payload_bytes(request) is None:
+        # A two-rank ring sends 2*(N-1)/N = 1 tensor per rank per AllReduce.
+        # A structurally present P2P with scale zero transfers no bytes.
+        if repeats and ("x" not in runtime or not params.get("h")):
+            raise ValueError(f"Missing token count or hidden size for {request.op_name}")
+        params["payload_bytes"] = (float(runtime.get("x", 0)) * float(params.get("h", 0))
+                                   * float(params.get("bytes_per_element", 2)) * repeats)
+    result = run_analytical_communication_model(replace(request, params=params))
+    result["details"].update(transport="two_rank_direct", scale_factor=repeats)
+    return result
 
 
 def _run_analytical_fallback_or_compute(request: AnalyticalAdapterRequest) -> dict[str, Any]:

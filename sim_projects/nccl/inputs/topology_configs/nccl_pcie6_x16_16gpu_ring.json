@@ -6,7 +6,7 @@
     },
     "link_defaults": {
       "pcie6_x16": {
-        "latency_ns": 250.0,
+        "latency_ns": 0,
         "bandwidth_bps": 512000000000.0,
         "pcie_generation": "6.0",
         "lane_count": 16

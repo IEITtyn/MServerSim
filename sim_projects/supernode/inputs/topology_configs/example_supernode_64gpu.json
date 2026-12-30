@@ -6,27 +6,27 @@
     },
     "link_defaults": {
       "pcie_to_oam": {
-        "latency_ns": 1000.0,
+        "latency_ns": 0,
         "bandwidth_bps": 512000000000.0
       },
       "cpu_to_nic": {
-        "latency_ns": 1000.0,
+        "latency_ns": 0,
         "bandwidth_bps": 400000000000.0
       },
       "nic_to_switch": {
-        "latency_ns": 1000.0,
+        "latency_ns": 0,
         "bandwidth_bps": 400000000000.0
       },
       "cpu_to_pcie": {
-        "latency_ns": 1000.0,
+        "latency_ns": 0,
         "bandwidth_bps": 512000000000.0
       },
       "inter_board_fabric": {
-        "latency_ns": 1000.0,
+        "latency_ns": 0,
         "bandwidth_bps": 512000000000.0
       },
       "pcie_to_inter_board": {
-        "latency_ns": 2000.0,
+        "latency_ns": 0,
         "bandwidth_bps": 512000000000.0
       }
     }
@@ -64,7 +64,8 @@
       "board": "board_0",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 000"
+      "label": "PCIe SW 89104 000",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_0_1",
@@ -72,7 +73,8 @@
       "board": "board_0",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 001"
+      "label": "PCIe SW 89104 001",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_0_2",
@@ -80,7 +82,8 @@
       "board": "board_0",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 002"
+      "label": "PCIe SW 89104 002",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_0_3",
@@ -88,7 +91,8 @@
       "board": "board_0",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 003"
+      "label": "PCIe SW 89104 003",
+      "switch_latency_ns": 10
     },
     {
       "id": "oam_0_0",
@@ -181,7 +185,8 @@
       "board": "board_1",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 010"
+      "label": "PCIe SW 89104 010",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_1_1",
@@ -189,7 +194,8 @@
       "board": "board_1",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 011"
+      "label": "PCIe SW 89104 011",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_1_2",
@@ -197,7 +203,8 @@
       "board": "board_1",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 012"
+      "label": "PCIe SW 89104 012",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_1_3",
@@ -205,7 +212,8 @@
       "board": "board_1",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 013"
+      "label": "PCIe SW 89104 013",
+      "switch_latency_ns": 10
     },
     {
       "id": "oam_1_0",
@@ -298,7 +306,8 @@
       "board": "board_2",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 020"
+      "label": "PCIe SW 89104 020",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_2_1",
@@ -306,7 +315,8 @@
       "board": "board_2",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 021"
+      "label": "PCIe SW 89104 021",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_2_2",
@@ -314,7 +324,8 @@
       "board": "board_2",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 022"
+      "label": "PCIe SW 89104 022",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_2_3",
@@ -322,7 +333,8 @@
       "board": "board_2",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 023"
+      "label": "PCIe SW 89104 023",
+      "switch_latency_ns": 10
     },
     {
       "id": "oam_2_0",
@@ -415,7 +427,8 @@
       "board": "board_3",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 030"
+      "label": "PCIe SW 89104 030",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_3_1",
@@ -423,7 +436,8 @@
       "board": "board_3",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 031"
+      "label": "PCIe SW 89104 031",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_3_2",
@@ -431,7 +445,8 @@
       "board": "board_3",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 032"
+      "label": "PCIe SW 89104 032",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_3_3",
@@ -439,7 +454,8 @@
       "board": "board_3",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 033"
+      "label": "PCIe SW 89104 033",
+      "switch_latency_ns": 10
     },
     {
       "id": "oam_3_0",
@@ -532,7 +548,8 @@
       "board": "board_4",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 040"
+      "label": "PCIe SW 89104 040",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_4_1",
@@ -540,7 +557,8 @@
       "board": "board_4",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 041"
+      "label": "PCIe SW 89104 041",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_4_2",
@@ -548,7 +566,8 @@
       "board": "board_4",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 042"
+      "label": "PCIe SW 89104 042",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_4_3",
@@ -556,7 +575,8 @@
       "board": "board_4",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 043"
+      "label": "PCIe SW 89104 043",
+      "switch_latency_ns": 10
     },
     {
       "id": "oam_4_0",
@@ -649,7 +669,8 @@
       "board": "board_5",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 050"
+      "label": "PCIe SW 89104 050",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_5_1",
@@ -657,7 +678,8 @@
       "board": "board_5",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 051"
+      "label": "PCIe SW 89104 051",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_5_2",
@@ -665,7 +687,8 @@
       "board": "board_5",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 052"
+      "label": "PCIe SW 89104 052",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_5_3",
@@ -673,7 +696,8 @@
       "board": "board_5",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 053"
+      "label": "PCIe SW 89104 053",
+      "switch_latency_ns": 10
     },
     {
       "id": "oam_5_0",
@@ -766,7 +790,8 @@
       "board": "board_6",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 060"
+      "label": "PCIe SW 89104 060",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_6_1",
@@ -774,7 +799,8 @@
       "board": "board_6",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 061"
+      "label": "PCIe SW 89104 061",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_6_2",
@@ -782,7 +808,8 @@
       "board": "board_6",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 062"
+      "label": "PCIe SW 89104 062",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_6_3",
@@ -790,7 +817,8 @@
       "board": "board_6",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 063"
+      "label": "PCIe SW 89104 063",
+      "switch_latency_ns": 10
     },
     {
       "id": "oam_6_0",
@@ -883,7 +911,8 @@
       "board": "board_7",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 070"
+      "label": "PCIe SW 89104 070",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_7_1",
@@ -891,7 +920,8 @@
       "board": "board_7",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 071"
+      "label": "PCIe SW 89104 071",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_7_2",
@@ -899,7 +929,8 @@
       "board": "board_7",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 072"
+      "label": "PCIe SW 89104 072",
+      "switch_latency_ns": 10
     },
     {
       "id": "pcie_sw_7_3",
@@ -907,7 +938,8 @@
       "board": "board_7",
       "layer": "pcie",
       "module_type": "pcie_sw",
-      "label": "PCIe SW 89104 073"
+      "label": "PCIe SW 89104 073",
+      "switch_latency_ns": 10
     },
     {
       "id": "oam_7_0",
@@ -979,7 +1011,8 @@
       "layer": "inter_board_pcie",
       "module_type": "pcie_sw",
       "bridge_lane": 0,
-      "label": "PCIe SW 89144 00"
+      "label": "PCIe SW 89144 00",
+      "switch_latency_ns": 10
     },
     {
       "id": "inter_board_pcie_1",
@@ -987,7 +1020,8 @@
       "layer": "inter_board_pcie",
       "module_type": "pcie_sw",
       "bridge_lane": 1,
-      "label": "PCIe SW 89144 01"
+      "label": "PCIe SW 89144 01",
+      "switch_latency_ns": 10
     },
     {
       "id": "inter_board_pcie_2",
@@ -995,7 +1029,8 @@
       "layer": "inter_board_pcie",
       "module_type": "pcie_sw",
       "bridge_lane": 2,
-      "label": "PCIe SW 89144 02"
+      "label": "PCIe SW 89144 02",
+      "switch_latency_ns": 10
     },
     {
       "id": "inter_board_pcie_3",
@@ -1003,7 +1038,8 @@
       "layer": "inter_board_pcie",
       "module_type": "pcie_sw",
       "bridge_lane": 3,
-      "label": "PCIe SW 89144 03"
+      "label": "PCIe SW 89144 03",
+      "switch_latency_ns": 10
     },
     {
       "id": "inter_board_pcie_4",
@@ -1011,7 +1047,8 @@
       "layer": "inter_board_pcie",
       "module_type": "pcie_sw",
       "bridge_lane": 4,
-      "label": "PCIe SW 89144 04"
+      "label": "PCIe SW 89144 04",
+      "switch_latency_ns": 10
     },
     {
       "id": "inter_board_pcie_5",
@@ -1019,7 +1056,8 @@
       "layer": "inter_board_pcie",
       "module_type": "pcie_sw",
       "bridge_lane": 5,
-      "label": "PCIe SW 89144 05"
+      "label": "PCIe SW 89144 05",
+      "switch_latency_ns": 10
     },
     {
       "id": "inter_board_pcie_6",
@@ -1027,7 +1065,8 @@
       "layer": "inter_board_pcie",
       "module_type": "pcie_sw",
       "bridge_lane": 6,
-      "label": "PCIe SW 89144 06"
+      "label": "PCIe SW 89144 06",
+      "switch_latency_ns": 10
     },
     {
       "id": "inter_board_pcie_7",
@@ -1035,14 +1074,16 @@
       "layer": "inter_board_pcie",
       "module_type": "pcie_sw",
       "bridge_lane": 7,
-      "label": "PCIe SW 89144 07"
+      "label": "PCIe SW 89144 07",
+      "switch_latency_ns": 10
     },
     {
       "id": "external_nic_switch_0",
       "role": "switch",
       "layer": "network",
       "module_type": "network_switch",
-      "label": "External NIC Switch 0"
+      "label": "External NIC Switch 0",
+      "switch_latency_ns": 10
     }
   ],
   "links": [

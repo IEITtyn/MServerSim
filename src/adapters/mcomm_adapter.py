@@ -19,6 +19,7 @@ import networkx as nx
 import yaml
 from networkx.readwrite import json_graph
 
+from simulators.MComm.comm_sim.comm_core import routing_weight
 from simulators.MComm import AIServerTopologyConfig, MCommSimulator, build_ai_server_topology
 from src.utils.topology_builder import normalize_topology_payload
 
@@ -105,12 +106,12 @@ _OWNERSHIP_LAYOUT = "attention_tp_to_ep_unique_v1"
 
 
 def prepare_moe_ownership_graph(nodes, edges):
-    """Complete the narrow DeepSeek ETP1 layout in both live and JSON DAGs.
+    """Complete the unfused DeepSeek EP layout in both live and JSON DAGs.
 
     Attention/shared row-parallel projections produce partial sums. Complete
     them before nonlinear consumers, route each token from one owner, and
-    rebuild the replicated attention layout after combine. Other EP/ETP and
-    PP layouts retain their existing behavior; this is not a generic TP divisor.
+    rebuild the replicated attention layout after combine. For mixed EP/ETP send one activation per selected expert shard;
+    owners sum the returned partials locally. No extra network reduction.
     """
     if any(node.op_class == "TrainingCompute" for node in nodes.values()):
         return nodes, edges
@@ -123,35 +124,42 @@ def prepare_moe_ownership_graph(nodes, edges):
             continue
         tp, dp = _resolve_attention_tp_size(p), _as_int(p.get("attention_dp_size"), default=1)
         ep, etp = _as_int(p.get("moe_ep_size"), default=1), _as_int(p.get("moe_tp_size"), default=1)
-        if not (tp > 1 and dp > 1 and etp == 1 and ep == tp * dp and _as_int(p.get("pp_size"), default=1) == 1):
+        if not (dp > 1 and ep >= 1 and etp >= 1 and ep * etp == tp * dp and _as_int(p.get("pp_size"), default=1) == 1):
+            continue
+        # Keep unrelated model families and already fused collectives intact.
+        if tp == 1 and (etp == 1 or ep == 1):
+            continue
+        if etp > 1 and (not any(n.name.endswith("_mla_block") for n in nodes.values())
+                        or any(n.name.endswith("_tp_allreduce") and not n.name.endswith("_dense_tp_allreduce") for n in nodes.values())):
             continue
         phase = pre.name.removesuffix("_moe_pre_dispatch")
         by_name = {node.name: node for node in result.values()}
         required = [phase + suffix for suffix in (
             "_add_norm_2", "_moe_post_dispatch", "_shared_ffn2_gemm", "_router_gemm", "_mla_block")]
         if any(name not in by_name for name in required):
-            raise ValueError("ETP1 token ownership requires the complete DeepSeek MLA/norm/router/shared graph")
+            raise ValueError("MoE token ownership requires the complete DeepSeek MLA/norm/router/shared graph")
         norm, post, shared, router, mla = [by_name[name] for name in required]
         if not _as_bool(p.get("reduce_results"), default=True):
-            raise ValueError("ETP1 unfused ownership requires explicit partial-result reduction semantics")
+            raise ValueError("MoE unfused ownership requires explicit partial-result reduction semantics")
         if phase + "_tp_allreduce" in by_name:
-            raise ValueError("ETP1 ownership cannot add reductions to an already folded TP-allreduce graph")
+            raise ValueError("MoE ownership cannot add reductions to an already folded TP-allreduce graph")
         if any(node.simulator.lower() not in {"default", "mcomm"} for node in (pre, post)):
-            raise ValueError("ETP1 layout requires MComm for both dispatch and combine")
+            raise ValueError("MoE layout requires MComm for both dispatch and combine")
 
         # Refuse a nonstandard graph rather than move a reduction across a
         # nonlinear consumer. The baseline handles the unfused DeepSeek DAG.
         if (mla.node_id, norm.node_id) not in links:
-            raise ValueError("ETP1 attention reduction needs the MLA -> add_norm_2 boundary")
+            raise ValueError("MoE attention reduction needs the MLA -> add_norm_2 boundary")
 
         layout = dict(moe_token_ownership=_OWNERSHIP_LAYOUT, attention_tp_size=tp,
-                      tp_size=tp, attention_dp_size=dp, moe_ep_size=ep, moe_tp_size=1,
-                      num_gpus=ep, pp_size=1, mcomm_collective="expert_parallel_all_to_all")
+                      tp_size=tp, attention_dp_size=dp, moe_ep_size=ep, moe_tp_size=etp,
+                      num_gpus=ep * etp, pp_size=1,
+                      mcomm_collective=("expert_parallel_all_to_all" if ep > 1 else "expert_tp_gather_scatter"))
         for node in (pre, post):
             result[node.node_id] = replace(node, params={**node.params, **layout})
         expert_name = phase + "_moe"
         if expert_name not in by_name or by_name[expert_name].op_class != "MoE":
-            raise ValueError("ETP1 ownership requires its paired MoE compute node")
+            raise ValueError("MoE ownership requires its paired MoE compute node")
         expert = by_name[expert_name]
         result[expert.node_id] = replace(expert, params={**expert.params, **layout})
 
@@ -181,10 +189,35 @@ def prepare_moe_ownership_graph(nodes, edges):
                 links.update((node_id, b) for _, b in outgoing)
                 links.add((anchor.node_id, node_id))
 
+        if tp == 1:
+            continue
         insert(norm, "attention_tp_complete", before=True)
         insert(shared, "shared_tp_complete")
         insert(post, "restore_attention_tokens")
     return result, links
+
+
+def _dp_token_counts(tokens, batch, dp):
+    """Split whole requests first, keeping each request's tokens together."""
+    if batch <= 0 or tokens < batch or tokens % batch:
+        raise ValueError("Expected a positive, integral number of tokens per request")
+    q, r = divmod(batch, dp)
+    return [(q + (i < r)) * (tokens // batch) for i in range(dp)]
+
+
+def _ep_owner_counts(params, runtime_kwargs):
+    """Ordinary EP with one DP owner per rank. Explicit byte counts bypass sharding."""
+    dp = _as_int(params.get("attention_dp_size"), default=1)
+    if (dp <= 1 or _as_float(params.get("payload_bytes"), default=-1) >= 0
+            or _as_int(params.get("moe_tp_size"), default=1) != 1
+            or _resolve_attention_tp_size(params) != 1
+            or _as_int(params.get("moe_ep_size"), default=dp) != dp):
+        return ()
+    tokens = float(runtime_kwargs.get("global_token_count", runtime_kwargs.get("x", 1)))
+    batch = float(runtime_kwargs.get("global_request_count", runtime_kwargs.get("batch_size", tokens)))
+    if not tokens.is_integer() or not batch.is_integer():
+        raise ValueError("EP requires integral token and request counts")
+    return _dp_token_counts(int(tokens), int(batch), dp)
 
 
 def _ownership_token_counts(params, runtime_kwargs):
@@ -192,10 +225,9 @@ def _ownership_token_counts(params, runtime_kwargs):
     dp = _as_int(params.get("attention_dp_size"), default=1)
     tp = _resolve_attention_tp_size(params)
     ep = _as_int(params.get("moe_ep_size"), default=1)
-    if not (dp > 1 and tp > 1 and ep == dp * tp
-            and _as_int(params.get("moe_tp_size"), default=1) == 1
+    if not (dp > 1 and ep >= 1 and ep * _as_int(params.get("moe_tp_size"), default=1) == dp * tp
             and _as_int(params.get("pp_size"), default=1) == 1):
-        raise ValueError("Unique token ownership supports PP1, EP=AttentionTP*DP, ETP1 only")
+        raise ValueError("Unique token ownership supports PP1, EP*ETP=AttentionTP*DP")
     if runtime_kwargs.get("attention_dp_input_scope") == "local" and "global_token_count" not in runtime_kwargs:
         raise ValueError("Ownership communication needs the exact global token count")
     tokens = float(runtime_kwargs.get("global_token_count", runtime_kwargs.get("x", 1)))
@@ -204,15 +236,51 @@ def _ownership_token_counts(params, runtime_kwargs):
             and tokens.is_integer() and batch.is_integer() and (tokens / batch).is_integer()):
         raise ValueError("Ownership counts require positive integer requests and tokens/request")
     tokens, batch = int(tokens), int(batch)
-    per_request = tokens // batch
-    q, r = divmod(batch, dp)
-    dp_tokens = [(q + (i < r)) * per_request for i in range(dp)]
+    dp_tokens = _dp_token_counts(tokens, batch, dp)
     owners = []
     for local_tokens in dp_tokens:
         q, r = divmod(local_tokens, tp)
         owners.extend(q + (i < r) for i in range(tp))
     assert sum(owners) == tokens
     return dp_tokens, owners
+
+
+def _direct_target_fractions(params, ep, topk):
+    """Expected copies by EP rank, sampling distinct experts uniformly.
+
+    Assign one extra expert to each of the first remainder ranks. Only
+    communication is coalesced, not the TopK expert computations.
+    """
+    experts = _as_int(params.get("num_experts"), default=0)
+    if ep == 1:
+        return (1.0,), "gather_once_per_token"
+    if not 1 <= topk <= experts:
+        return (topk / ep,) * ep, "uniform_expert_targets"
+    base, extra = divmod(experts, ep)
+    total = math.comb(experts, topk)
+
+    def hit(count):
+        return (total - math.comb(experts - count, topk)) / total
+
+    if not extra:
+        return (hit(base),) * ep, "uniform_distinct_experts_unique_rank"
+    return (hit(base + 1),) * extra + (hit(base),) * (ep - extra), "balanced_uneven_unique_rank"
+
+
+def _mean_target_fraction(fractions):
+    if fractions[0] == fractions[-1]:
+        return fractions[0]
+    return math.fsum(fractions) / len(fractions)
+
+
+def _direct_ep_fractions(params):
+    ep = _as_int(params.get("moe_ep_size"), default=0)
+    if (ep > 1 and _as_int(params.get("moe_tp_size"), default=1) == 1
+            and _moe_reduce_results_enabled(params)
+            and _as_float(params.get("payload_bytes"), default=-1.0) < 0):
+        topk = max(_as_int(params.get("topk"), default=1), 1)
+        return _direct_target_fractions(params, ep, topk)[0]
+    return ()
 
 
 def _build_ownership_request(*, op_name, op_class, params, runtime_kwargs):
@@ -230,7 +298,11 @@ def _build_ownership_request(*, op_name, op_class, params, runtime_kwargs):
     if stage not in {None, "attention_tp_complete", "shared_tp_complete", "restore_attention_tokens"}:
         raise ValueError(f"Unknown ownership conversion {stage!r}")
     width = float(params.get("layout_bytes_per_element", 2)) if stage else _moe_bytes_per_element(params)
-    payload = max(dp_tokens) * hidden * width * 8 if stage else max(owners) * hidden * topk * width * 8
+    etp = _as_int(params.get("moe_tp_size"), default=1)
+    ep = n // etp
+    fractions, assumption = _direct_target_fractions(params, ep, topk)
+    fraction = _mean_target_fraction(fractions)
+    payload = (max(dp_tokens) if stage else max(owners) * n * fraction) * hidden * width * 8
     plan = []
 
     def flow(source, destination, bits, group, dependency, phase, step=0, **extra):
@@ -239,13 +311,28 @@ def _build_ownership_request(*, op_name, op_class, params, runtime_kwargs):
                              inject_time_ns=0.0, group=group, dependency_group=dependency,
                              phase=phase, step=step, ownership_layout=_OWNERSHIP_LAYOUT, **extra))
 
-    if not stage:
-        # Uniform per-expert routing approximation, preserving the existing
-        # TopK model. Combine is the transpose of dispatch, not a second
+    if not stage and ep == 1:
+        # EP1: every rank holds all experts. Send each owner's unique tokens
+        # directly to every other rank. Return partial sums to the owner
+        # for local reduction, transposing even uneven or empty shards.
+        payload = sum(owners) * hidden * width * 8
+        phase = "moe_all_gather" if pre else "moe_reduce_scatter"
+        for owner, count in enumerate(owners):
+            if not count:
+                continue
+            for peer in range(n):
+                src, dst = (owner, peer) if pre else (peer, owner)
+                flow(names[src], names[dst], count * hidden * width * 8,
+                     f"{phase}:direct", None, phase, logical_shard_index=owner)
+    elif not stage:
+        # Combine is the transpose of dispatch, not a second
         # owner-to-expert exchange when ownership counts are unequal.
         for owner, count in enumerate(owners):
-            bits = count * topk * hidden * width * 8 / n
+            # Each of the EP destinations has ETP ranks. All shards
+            # consume a complete hidden vector, not a 1/ETP slice.
             for expert in range(n):
+                # Rank order is moe_tp_rank * ep + ep_rank.
+                bits = count * fractions[expert % ep] * hidden * width * 8
                 a, b = (owner, expert) if pre else (expert, owner)
                 flow(names[a], names[b], bits, "owned_ep:0", None,
                      "moe_ep_dispatch" if pre else "moe_ep_combine",
@@ -280,8 +367,9 @@ def _build_ownership_request(*, op_name, op_class, params, runtime_kwargs):
     return MCommSimulationRequest(op_name=op_name, op_class=op_class, params=dict(params),
         payload_bits=payload, topology_config=topology, traffic_plan=plan, topology_graph_path=path,
         collective_optimization=dict(selected=_OWNERSHIP_LAYOUT, stage=stage or ("dispatch" if pre else "combine"),
-            dp_token_counts=dp_tokens, owner_token_counts=owners, routing_assumption="uniform_expert_targets",
-            layout_transport_dtype="bfloat16" if stage else None, load_balanced_routes=routes))
+            dp_token_counts=dp_tokens, owner_token_counts=owners, routing_assumption=None if stage else assumption,
+            layout_transport_dtype="bfloat16" if stage else None, load_balanced_routes=routes,
+            transport_algorithm="ring" if stage else "direct"))
 
 
 def build_mcomm_simulation_request(
@@ -546,15 +634,25 @@ def _apply_load_balanced_routes(
     graph = _load_pass_through_validation_graph(topology_graph_path)
     topology_hash = hashlib.sha256(Path(topology_graph_path).read_bytes()).hexdigest()
     signature = [(str(item["source"]), str(item["destination"]), str(item.get("phase", "")), int(item.get("step", 0))) for item in traffic_plan]
-    if any(item.get("ownership_layout") == _OWNERSHIP_LAYOUT for item in traffic_plan):
-        # Ragged ownership changes relative source loads. Endpoint-only route
-        # reuse is insufficient even when the number of flows stays equal.
+    allocator = "global_minmax_v3"
+    fixed_moe_routes = op_class == "MoEDispatch" and all(
+        item.get("phase") in {"moe_ep_dispatch", "moe_ep_combine",
+                              "moe_all_gather", "moe_reduce_scatter"}
+        for item in traffic_plan
+    )
+    if fixed_moe_routes:
+        # Route the active pairs with equal weights on a cold cache. This
+        # fixes paths independently of which batch runs first. The simulator
+        # still receives the original, potentially unequal per-flow sizes.
+        allocator = "fixed_moe_pairs_v1"
+    elif any(item.get("ownership_layout") == _OWNERSHIP_LAYOUT for item in traffic_plan):
+        # TP layout conversions retain their existing volume-aware routing.
         signature = [(*key, float(item["communication_size_bits"]))
                      for key, item in zip(signature, traffic_plan)]
     # Include the allocator version so routes generated by the old sequential
     # greedy allocator cannot be silently reused after an algorithm change.
     key = hashlib.sha256(json.dumps({
-        "allocator": "global_minmax_v2",
+        "allocator": allocator,
         "topology": topology_hash,
         "op": op_class,
         "signature": signature,
@@ -568,10 +666,11 @@ def _apply_load_balanced_routes(
         # legal migration and applies the one that improves the *global*
         # objective.  This is still deterministic, keeps shortest paths only,
         # and reaches exact balance for the symmetric Ring AllToAll case.
+        weight = routing_weight(graph)
         candidates_by_flow: list[list[list[str]]] = []
         for item in traffic_plan:
             candidates_by_flow.append(list(nx.all_shortest_paths(
-                graph, item["source"], item["destination"], weight="latency_ns"
+                graph, item["source"], item["destination"], weight=weight
             )))
 
         def edge_key(a: str, b: str) -> tuple[str, str]:
@@ -584,7 +683,8 @@ def _apply_load_balanced_routes(
             edge_key(a, b): max(float(data.get("bandwidth_bps", 1.0)), 1.0)
             for a, b, data in graph.edges(data=True)
         }
-        amounts = [float(item["communication_size_bits"]) for item in traffic_plan]
+        amounts = ([1.0] * len(traffic_plan) if fixed_moe_routes else
+                   [float(item["communication_size_bits"]) for item in traffic_plan])
         load: defaultdict[tuple[str, str], float] = defaultdict(float)
         routes: list[list[str] | None] = [None] * len(traffic_plan)
         order = sorted(
@@ -1967,9 +2067,10 @@ def _build_multicast_tree(
     parent_by_node: dict[str, str] = {}
     depth_by_node: dict[str, int] = {source: 0}
     tree_nodes = {source}
+    weight = routing_weight(graph)
     for destination in destinations:
         try:
-            path = nx.shortest_path(graph, source=source, target=destination, weight="latency_ns")
+            path = nx.shortest_path(graph, source=source, target=destination, weight=weight)
         except (nx.NetworkXNoPath, nx.NodeNotFound):
             return None
         if any(_node_role(graph, node_name) != "switch" for node_name in path[1:-1]):
@@ -2209,6 +2310,8 @@ def _build_moe_dispatch_plan(
     被 `_build_traffic_plan(...)` 调用。
     """
     if _is_expert_parallel_alltoall(params):
+        fractions = _direct_ep_fractions(params)
+        owners = _ep_owner_counts(params, runtime_kwargs)
         rank_groups = runtime_kwargs.get("mcomm_collective_rank_groups") or params.get("mcomm_collective_rank_groups")
         if isinstance(rank_groups, list) and rank_groups:
             return _build_parallel_alltoall_rank_groups(
@@ -2218,6 +2321,8 @@ def _build_moe_dispatch_plan(
                     else "moe_ep_combine"
                 ),
                 payload_bits=payload_bits,
+                target_fractions=fractions,
+                owner_counts=owners,
                 rank_groups=rank_groups,
                 topology_config=topology_config,
                 runtime_kwargs=runtime_kwargs,
@@ -2230,6 +2335,8 @@ def _build_moe_dispatch_plan(
                 else "moe_ep_combine"
             ),
             payload_bits=payload_bits,
+            target_fractions=fractions,
+            owner_counts=owners,
             participant_gpu_names=_participant_gpu_names(
                 participant_count=participant_count,
                 topology_config=topology_config,
@@ -2260,6 +2367,13 @@ def _build_moe_dispatch_plan(
 
     if attention_dp_size > 1:
         collective_phase = "moe_all_gather" if _as_bool(params.get("pre_dispatch"), default=False) else "moe_reduce_scatter"
+        if _as_int(params.get("moe_ep_size"), default=1) == 1:
+            # TP1/ADP layout has an equal-size buffer per peer. Preserve
+            # gather/scatter semantics while scheduling direct transfers.
+            return _build_alltoall_plan(
+                phase_name=collective_phase, payload_bits=payload_bits,
+                participant_gpu_names=gpu_names, dependency_group=None,
+            )
         return _build_ring_collective_plan(
             phase_name=collective_phase,
             payload_bits=payload_bits,
@@ -2359,10 +2473,33 @@ def _build_ring_collective_plan(
     return plan
 
 
+def _peer_bits(payload_bits, size, fractions, phase, owner_counts):
+    # The buffer is averaged across owners and includes the local share.
+    # Dispatch weights rows by tokens and columns by expert hit probability.
+    # Combine transposes both dimensions, including ranks with zero requests.
+    if (fractions and len(fractions) != size) or (owner_counts and len(owner_counts) != size):
+        raise ValueError("Token and expert placement must match the EP group size")
+    if fractions and fractions[0] != fractions[-1]:
+        unit = payload_bits / math.fsum(fractions)
+        bits = tuple(unit * f for f in fractions)
+    else:
+        bits = (max(payload_bits / size, 1.0),) * size
+    if owner_counts:
+        total = sum(owner_counts)
+        weights = tuple(n * size / total for n in owner_counts)
+    else:
+        weights = (1.0,) * size
+    if phase == "moe_ep_combine":
+        return lambda i, j: bits[i] * weights[j]
+    return lambda i, j: bits[j] * weights[i]
+
+
 def _build_alltoall_plan(
     *,
     phase_name: str,
     payload_bits: float,
+    target_fractions: tuple[float, ...] = (),
+    owner_counts=(),
     participant_gpu_names: list[str],
     dependency_group: str | None,
 ) -> list[dict[str, Any]]:
@@ -2374,12 +2511,13 @@ def _build_alltoall_plan(
     # NCCL's per-rank AllToAll buffer is split into N destinations.  The
     # self-destination shard stays local, so only N-1 shards traverse the
     # network; dividing by N-1 would overstate wire traffic by N/(N-1).
-    per_pair_bits = max(payload_bits / max(participant_count, 1), 1.0)
+    per_pair_bits = _peer_bits(payload_bits, participant_count, target_fractions, phase_name, owner_counts)
     plan: list[dict[str, Any]] = []
     group_name = f"{phase_name}:0"
-    for source in participant_gpu_names:
-        for destination in participant_gpu_names:
-            if source == destination:
+    for i, source in enumerate(participant_gpu_names):
+        for j, destination in enumerate(participant_gpu_names):
+            bits = per_pair_bits(i, j)
+            if source == destination or bits <= 0:
                 continue
             plan.append(
                 {
@@ -2387,7 +2525,7 @@ def _build_alltoall_plan(
                     "step": 0,
                     "source": source,
                     "destination": destination,
-                    "communication_size_bits": per_pair_bits,
+                    "communication_size_bits": bits,
                     "inject_time_ns": 0.0,
                     "group": group_name,
                     "dependency_group": dependency_group,
@@ -2400,6 +2538,8 @@ def _build_parallel_alltoall_rank_groups(
     *,
     phase_name: str,
     payload_bits: float,
+    target_fractions: tuple[float, ...] = (),
+    owner_counts=(),
     rank_groups: list[Any],
     topology_config: AIServerTopologyConfig,
     runtime_kwargs: dict[str, Any],
@@ -2419,7 +2559,7 @@ def _build_parallel_alltoall_rank_groups(
             for rank in ranks
         ])
     assert participant_count is not None
-    per_peer_bits = max(payload_bits / max(participant_count, 1), 1.0)
+    per_peer_bits = _peer_bits(payload_bits, participant_count, target_fractions, phase_name, owner_counts)
     group_name = f"explicit_ep_rank_groups:{phase_name}:0"
     return [
         {
@@ -2427,15 +2567,15 @@ def _build_parallel_alltoall_rank_groups(
             "step": 0,
             "source": source,
             "destination": destination,
-            "communication_size_bits": per_peer_bits,
+            "communication_size_bits": per_peer_bits(i, j),
             "inject_time_ns": 0.0,
             "group": group_name,
             "dependency_group": None,
         }
         for gpu_names in gpu_groups
-        for source in gpu_names
-        for destination in gpu_names
-        if source != destination
+        for i, source in enumerate(gpu_names)
+        for j, destination in enumerate(gpu_names)
+        if source != destination and per_peer_bits(i, j) > 0
     ]
 
 
@@ -2492,23 +2632,32 @@ def _payload_bits(
             # the serving scheduler, so using it directly overstates every
             # rank's AllToAll payload by the DP fanout.
             attention_dp_size = max(_as_int(params.get("attention_dp_size"), default=1), 1)
-            if attention_dp_size > 1:
+            owners = _ep_owner_counts(params, runtime_kwargs)
+            if owners:
+                runtime_x = sum(owners) / len(owners)
+            elif attention_dp_size > 1:
                 runtime_x = max(math.ceil(runtime_x / attention_dp_size), 1)
             num_tokens = runtime_x * max(_as_float(params.get("scale_num_tokens"), default=1.0), 1.0)
             num_tokens *= max(scale_factor, 1.0)
-            # Match the generic AllToAll buffer contract: include all top-k
-            # copies here, including the local destination shard. The plan
-            # divides by EP and omits self exactly once. Applying (EP-1)/EP
-            # here as well would drop the local fraction a second time.
-            topk = max(_as_float(params.get("topk"), default=1.0), 1.0)
-            effective_elements = num_tokens * hidden_size * topk
+            # Include self here. AllToAll divides by EP and omits self once.
+            topk = max(_as_int(params.get("topk"), default=1), 1)
+            fractions = _direct_ep_fractions(params)
+            copies = len(fractions) * _mean_target_fraction(fractions) if fractions else topk
+            effective_elements = num_tokens * hidden_size * copies
             return max(effective_elements * _moe_bytes_per_element(params) * 8.0, 1.0)
         num_tokens = runtime_x * max(_as_float(params.get("scale_num_tokens"), default=1.0), 1.0)
         num_tokens *= max(scale_factor, 1.0)
         attention_dp_size = max(_as_float(params.get("attention_dp_size"), default=1.0), 1.0)
         effective_elements = num_tokens * hidden_size
         if _resolve_attention_tp_size(params) <= 1 and attention_dp_size > 1:
-            effective_elements *= attention_dp_size
+            # Replay supplies the group total; live may supply a local x.
+            # Peer partitioning divides this full buffer by DP exactly once.
+            if "global_token_count" in runtime_kwargs:
+                effective_elements = (float(runtime_kwargs["global_token_count"]) * hidden_size
+                                      * max(_as_float(params.get("scale_num_tokens"), default=1.0), 1.0)
+                                      * max(scale_factor, 1.0))
+            else:
+                effective_elements *= attention_dp_size
         return max(effective_elements * _moe_bytes_per_element(params) * 8.0, 1.0)
 
     if op_class == "TrtLLMWideEPMoEDispatch":
@@ -2823,6 +2972,8 @@ def _collective_type_for_op_class(op_class: str, params: dict[str, Any] | None =
             return "ring_allreduce"
         if stage == "restore_attention_tokens":
             return "all_gather"
+        if _as_int(params.get("moe_ep_size"), default=1) == 1:
+            return "all_gather" if _as_bool(params.get("pre_dispatch"), default=False) else "reduce_scatter"
         return "all_to_all"
     if op_class == "CustomAllReduce":
         return "ring_allreduce"

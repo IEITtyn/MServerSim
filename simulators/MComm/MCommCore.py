@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import heapq
 import itertools
 from dataclasses import dataclass
 from typing import Dict, List
@@ -71,6 +72,7 @@ class MCommSimulator:
         self._next_task_id = itertools.count(1)
         # 所有任务的统一状态表，按 task_id 维护。
         self._tasks: Dict[int, CommunicationTask] = {}
+        self._pending: list[tuple[float, int]] = []
         # 当前仿真已经推进到的时间点。
         self._current_time_ns = 0.0
 
@@ -143,13 +145,18 @@ class MCommSimulator:
         completed_tasks: List[CompletedTask] = []
 
         while True:
-            if current_time_ns_value is not None and self._current_time_ns + TIME_TOLERANCE_NS >= current_time_ns_value:
+            while self._pending and self._pending[0][0] <= self._current_time_ns:
+                arrival, task_id = heapq.heappop(self._pending)
+                completed_tasks.append(CompletedTask(task_id, arrival))
+            if current_time_ns_value is None and completed_tasks:
+                return completed_tasks
+            if current_time_ns_value is not None and self._current_time_ns >= current_time_ns_value:
                 break
 
             # 当前已经进入传输阶段、正在竞争链路带宽的任务。
             active_tasks = self._get_active_tasks(self._current_time_ns)
             # 未来最近会进入系统的任务，用于判断下一个事件点。
-            next_ready_time_ns = self._get_next_ready_time_ns(after_time_ns=self._current_time_ns)
+            next_ready_time_ns = self._next_wakeup(after_time_ns=self._current_time_ns)
 
             # 如果当前没有活跃任务，说明系统在等下一条流到达。
             if not active_tasks:
@@ -175,7 +182,7 @@ class MCommSimulator:
             candidate_event_times = [next_completion_time_ns]
             if current_time_ns_value is not None:
                 candidate_event_times.append(current_time_ns_value)
-            if next_ready_time_ns is not None and next_ready_time_ns > self._current_time_ns + TIME_TOLERANCE_NS:
+            if next_ready_time_ns is not None and next_ready_time_ns > self._current_time_ns:
                 candidate_event_times.append(next_ready_time_ns)
             event_time_ns = min(candidate_event_times)
 
@@ -195,18 +202,9 @@ class MCommSimulator:
                     and self._current_time_ns + TIME_TOLERANCE_NS >= completion_cutoff_ns
                 ):
                     task.remaining_size_bits = 0.0
-                    # Switch forwarding is not bandwidth-consuming after the
-                    # transfer completes, but it delays this flow's visible
-                    # completion and therefore dependent collective groups.
-                    task.completion_time_ns = self._current_time_ns + task.switch_latency_ns
-                    completed_tasks.append(
-                        CompletedTask(task_id=task.task_id, completion_time_ns=task.completion_time_ns)
-                    )
-
-            # 如果用户没有指定目标时间，那么我们只想拿“下一个完成事件”的结果。
-            if current_time_ns_value is None and completed_tasks:
-                completed_tasks.sort(key=lambda task: (task.completion_time_ns, task.task_id))
-                return completed_tasks
+                    # Release capacity immediately. Notify dependents only on arrival.
+                    task.completion_time_ns = self._current_time_ns + task.path_latency_ns
+                    heapq.heappush(self._pending, (task.completion_time_ns, task.task_id))
 
         completed_tasks.sort(key=lambda task: (task.completion_time_ns, task.task_id))
         return completed_tasks
@@ -226,7 +224,7 @@ class MCommSimulator:
     def peek_next_event_time_ns(self) -> float | None:
         """Return the next communication-side event time without advancing state."""
         active_tasks = self._get_active_tasks(self._current_time_ns)
-        next_ready_time_ns = self._get_next_ready_time_ns(after_time_ns=self._current_time_ns)
+        next_ready_time_ns = self._next_wakeup(after_time_ns=self._current_time_ns)
 
         if not active_tasks:
             return next_ready_time_ns
@@ -234,7 +232,7 @@ class MCommSimulator:
         rate_by_task_id = self._solver.solve_max_min_fair_rates(active_tasks)
         next_completion_time_ns = self._get_next_completion_time_ns(active_tasks, rate_by_task_id)
         candidate_event_times = [next_completion_time_ns]
-        if next_ready_time_ns is not None and next_ready_time_ns > self._current_time_ns + TIME_TOLERANCE_NS:
+        if next_ready_time_ns is not None and next_ready_time_ns > self._current_time_ns:
             candidate_event_times.append(next_ready_time_ns)
         return min(candidate_event_times) if candidate_event_times else None
 
@@ -306,6 +304,13 @@ class MCommSimulator:
             for task in self._tasks.values()
             if task.completion_time_ns is None and task.ready_time_ns <= at_time_ns + TIME_TOLERANCE_NS
         ]
+
+    def _next_wakeup(self, after_time_ns: float) -> float | None:
+        ready = self._get_next_ready_time_ns(after_time_ns)
+        if not self._pending:
+            return ready
+        arrival = self._pending[0][0]
+        return arrival if ready is None else min(ready, arrival)
 
     def _get_next_ready_time_ns(self, after_time_ns: float) -> float | None:
         # 在所有未完成任务里，找到未来最近的 ready 时刻。

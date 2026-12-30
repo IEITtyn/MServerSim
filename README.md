@@ -220,6 +220,12 @@ rm -rf "sim_projects/nccl/outputs/collective_simulations/runs/RUN_NAME"
 
 ### 结果解读
 
+每次成功执行 `./MServerSim sim` 后，结果目录的 `data/core_results.json` 保存核心指标，完整结果和日志仍在同一目录。
+
+- 服务仿真包含请求数、ISL、OSL、仿真总时长、输出吞吐、平均 TTFT、平均 TPOT 和在途请求峰值。
+- 单负载包含关键路径总时长、计算与通信累计工作时间。推理负载另列阶段、吞吐和时延，集合通信负载另列算子类型、次数及配置中提供的精度和每卡数据量。并行工作可能重叠，累计工作时间之和不代表总时长。
+- 时间单位由字段后缀 `_us`、`_ms` 标明，吞吐单位为 token/s。`source_modes` 记录实际计时来源，`null` 表示该项没有数值。输入路径和命令见同目录的 `manifest.json`。
+
 - **16 卡 ring 与 full_mesh 耗时相同**：当前对称拓扑下两种布线算出的耗时一致，这是模型的已知限制，不代表真实硬件等价；做拓扑敏感性分析时不要直接引用该对照。
 - **案例 3、4 的汇总指标**：`mean_ttft_ms` 为仿真输出，`mean_admission_to_first_token_ms` 为已记录请求从准入到首个 token 的平均时间。到达模式和 QPS 取自本次运行配置。
 

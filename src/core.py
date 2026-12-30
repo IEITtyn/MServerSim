@@ -15,6 +15,7 @@ from src.adapters.workload_adapter import (
     get_default_generation_stride,
     get_default_request_lengths,
 )
+from src.utils.core_results import workload_metrics, write_core_results
 from src.utils.core_utils import (
     SIM_OUTPUT_DIR,
     LiveSimNode,
@@ -148,6 +149,7 @@ def simulate_graph_json(graph_json_path: str | Path, *, topology_config: str | N
     )
     return _simulate_payload_sequence(
         payloads=[payload],
+        write_summary=True,
         topology_config=topology_config,
         output_path=SIM_OUTPUT_DIR / f"{path.stem}_simulation.json",
         summary_label=f"simulated graph json: {path}",
@@ -160,6 +162,7 @@ def simulate_graph_json(graph_json_path: str | Path, *, topology_config: str | N
 
 def _simulate_payload_sequence(
     *,
+    write_summary: bool = False,
     payloads: list[dict[str, Any]],
     topology_config: str | None,
     output_path: Path,
@@ -277,7 +280,11 @@ def _simulate_payload_sequence(
         mean_ttft_ms=metrics["mean_ttft_ms"],
         mean_tpot_ms=metrics["mean_tpot_ms"],
     )
-    return _emit_result(result, output_path, summary_label)
+    path = _emit_result(result, output_path, summary_label)
+    # Internal serving replays must not publish a partial run summary.
+    if write_summary:
+        write_core_results(path, workload_metrics(result, payloads[0]))
+    return path
 
 
 def _load_training_live_context(

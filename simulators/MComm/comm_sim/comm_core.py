@@ -50,6 +50,40 @@ class CompletedTask:
     completion_time_ns: float
 
 
+def _delay(attrs, key):
+    value = float(attrs.get(key, 0.0))
+    if not math.isfinite(value) or value < 0:
+        raise ValueError(f"{key} must be finite and non-negative")
+    return value
+
+
+def _node_delay(attrs):
+    key = {"switch": "switch_latency_ns", "nic": "nic_latency_ns"}.get(attrs.get("role"))
+    return _delay(attrs, key) if key else 0.0
+
+
+def routing_weight(graph):
+    """Minimize fixed delay, breaking ties by hops, even for zero-delay links."""
+    nodes = {n: _node_delay(data).as_integer_ratio() for n, data in graph.nodes(data=True)}
+    links = {(u, v): _delay(data, "latency_ns").as_integer_ratio()
+             for u, v, data in graph.edges(data=True)}
+    # Binary floats have power-of-two denominators. Integer ticks avoid an
+    # epsilon that could reverse the order of two close delays.
+    scale = max((d for _, d in (*nodes.values(), *links.values())), default=1)
+    def ticks(pair):
+        return pair[0] * (scale // pair[1])
+
+    costs = {}
+    for (u, v), delay in links.items():
+        # Each interior node contributes twice. Endpoint costs are constant
+        # across routes. A simple path has fewer than len(graph) hops.
+        cost = (2 * ticks(delay) + ticks(nodes[u]) + ticks(nodes[v])) * (len(graph) + 1) + 1
+        costs[u, v] = cost
+        if not graph.is_directed():
+            costs[v, u] = cost
+    return lambda u, v, data: costs[u, v]
+
+
 class _RateSolver:
     """只负责计算活跃任务的公平带宽分配。"""
 
@@ -58,6 +92,7 @@ class _RateSolver:
             raise ValueError("topology must not be empty")
         # 求解器需要知道整张拓扑，才能查看每条链路的容量和每条流经过哪些边。
         self._topology = topology
+        self._weight = routing_weight(topology)
 
     def build_communication_task(
         self,
@@ -76,7 +111,7 @@ class _RateSolver:
         - 路径总时延
         - 初始剩余工作量
         """
-        path = list(path_override) if path_override is not None else nx.shortest_path(self._topology, source, destination, weight="latency_ns")
+        path = list(path_override) if path_override is not None else nx.shortest_path(self._topology, source, destination, weight=self._weight)
         if not path or path[0] != source or path[-1] != destination or any(node not in self._topology for node in path):
             raise ValueError("path_override must be a valid path from source to destination")
         if any(not self._topology.has_edge(path[index], path[index + 1]) for index in range(len(path) - 1)):
@@ -84,26 +119,12 @@ class _RateSolver:
         # 拓扑图的邻接关系可以是无向的，但 PCIe/NIC 链路的带宽是全双工
         # 的；这里必须保留实际传输方向，不能把 (u, v) 与 (v, u) 合并。
         path_edges = tuple(self._normalize_edge(path[i], path[i + 1]) for i in range(len(path) - 1))
-        # 链路时延继续保留为路径元数据。Switch 转发时延是显式模型参数：
-        # 每条流经过一个带 switch_latency_ns 的 Switch 节点，就增加一次。
-        link_latency_ns = sum(self._topology.edges[edge]["latency_ns"] for edge in path_edges)
-        switch_latency_ns = sum(
-            float(self._topology.nodes[node].get("switch_latency_ns", 0.0))
-            for node in path
-            if self._topology.nodes[node].get("role") == "switch"
-        )
-        if not math.isfinite(switch_latency_ns) or switch_latency_ns < 0:
-            raise ValueError("switch_latency_ns must be finite and non-negative")
-        path_latency_ns = link_latency_ns + switch_latency_ns
+        # Charge the fixed delay once after serialization, including forced routes.
+        link_latency_ns = math.fsum(_delay(self._topology.edges[e], "latency_ns") for e in path_edges)
+        switch_latency_ns = math.fsum(_node_delay(self._topology.nodes[n]) for n in path
+                                     if self._topology.nodes[n].get("role") == "switch")
+        path_latency_ns = link_latency_ns + math.fsum(_node_delay(self._topology.nodes[n]) for n in path)
 
-        # 把任务的“静态信息”和“初始动态状态”一次性组装好。
-        #
-        # 当前 MComm 语义采用“inject 即 active”：
-        # - 任务一旦在 submit_time_ns 被注入，就立刻进入带宽竞争
-        # - 链路时延仍不作为进入 active 前的等待时间
-        #
-        # Switch 转发时延则会在流完成传输后计入 completion_time_ns，
-        # 因而会延后依赖该 group 的下一通信阶段。
         return CommunicationTask(
             task_id=task_id,
             source=source,

@@ -377,6 +377,19 @@ def schedule_colocated_serving(
     )
 
 
+def _overlapping_peak(requests):
+    peak = 0
+    # Replica peaks may occur at different times. Count overlapping request
+    # lifetimes, releasing completions before admissions at the same timestamp.
+    inflight = 0
+    events = [(r.admission_time_us, 1) for r in requests]
+    events.extend((r.finish_time_us, -1) for r in requests)
+    for _, change in sorted(events):
+        inflight += change
+        peak = max(peak, inflight)
+    return peak
+
+
 def schedule_replicated_serving(
     *,
     arrival_times_us: list[float],
@@ -408,13 +421,15 @@ def schedule_replicated_serving(
     shards: list[list[tuple[int, float]]] = [[] for _ in range(replica_count)]
     for request_id, arrival in enumerate(arrival_times_us):
         shards[request_id % replica_count].append((request_id, arrival))
-    per_replica_inflight = max(1, (max_inflight_requests + replica_count - 1) // replica_count)
+    active = min(replica_count, len(arrival_times_us))
+    if max_inflight_requests < active:
+        raise ValueError("max_inflight_requests must allow one slot per active replica")
     requests: list[PipelineRequestTiming] = []
     batches: list[PrefillBatchRecord] = []
-    peak = 0
     for replica_index, shard in enumerate(shards):
         if not shard:
             continue
+        per_replica_inflight = max_inflight_requests // active + (replica_index < max_inflight_requests % active)
         local_arrivals = [arrival for _, arrival in shard]
         local_prefill_time = lambda pool, now, *, actual_batch_size, index=replica_index: prefill_time(index, now, actual_batch_size)
         local_decode_time = lambda batch, tokens, index=replica_index: (
@@ -450,13 +465,14 @@ def schedule_replicated_serving(
                     if kv_transfer_time_us else None
                 ),
             )
-        request_id_map = [request_id for request_id, _ in shard]
-        requests.extend(
-            replace(request, request_id=f"request_{request_id_map[local_index]}")
-            for local_index, request in enumerate(local.requests)
-        )
-        batches.extend(local.prefill_batches)
-        peak += local.peak_inflight_requests
+        def global_id(value: str) -> str:
+            local_index = int(value.removeprefix("request_"))
+            return f"request_{shard[local_index][0]}"
+
+        requests.extend(replace(r, request_id=global_id(r.request_id)) for r in local.requests)
+        batches.extend(replace(b, request_ids=[global_id(r) for r in b.request_ids])
+                       for b in local.prefill_batches)
+    peak = _overlapping_peak(requests)
     return PipelineSchedule(
         requests=sorted(requests, key=lambda request: int(request.request_id.removeprefix("request_"))),
         prefill_batches=sorted(batches, key=lambda batch: (batch.start_time_us, batch.pool_name)),
@@ -750,7 +766,7 @@ def schedule_memory_serving(*, arrival_times_us, max_inflight_requests, prefill_
                             decode_pools, budgets, prefill_time, decode_time,
                             kv_time, decode_tokens, decode_stride, timing_trace=None):
     count = len(budgets)
-    requests, batches, peak = [], [], 0
+    requests, batches = [], []
     for index, budget in enumerate(budgets):
         global_ids = list(range(index, len(arrival_times_us), count))
         if not global_ids:
@@ -769,14 +785,7 @@ def schedule_memory_serving(*, arrival_times_us, max_inflight_requests, prefill_
             return f"request_{global_ids[int(value.removeprefix('request_'))]}"
         requests.extend(replace(r, request_id=global_id(r.request_id)) for r in local.requests)
         batches.extend(replace(b, request_ids=[global_id(r) for r in b.request_ids]) for b in local.prefill_batches)
-    # Replica peaks may occur at different times. Count overlapping request
-    # lifetimes, releasing completions before admissions at the same timestamp.
-    inflight = 0
-    events = [(r.admission_time_us, 1) for r in requests]
-    events.extend((r.finish_time_us, -1) for r in requests)
-    for _, change in sorted(events):
-        inflight += change
-        peak = max(peak, inflight)
+    peak = _overlapping_peak(requests)
     return PipelineSchedule(sorted(requests,key=lambda r:int(r.request_id.removeprefix("request_"))),
                             sorted(batches,key=lambda b:(b.start_time_us,b.pool_name)), peak), {
         "source_mode": "analytical_capacity_estimate", "replicas": [b.summary() for b in budgets],

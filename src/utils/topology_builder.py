@@ -54,8 +54,8 @@ def normalize_topology_payload(payload: dict[str, Any]) -> dict[str, Any]:
             continue
         link_type = _clean_str(link.get("link_type")).lower() or "default"
         defaults = dict(link_defaults.get(link_type) or link_defaults.get("default") or {})
-        if link.get("latency_ns") is None and defaults.get("latency_ns") is not None:
-            link["latency_ns"] = defaults["latency_ns"]
+        if link.get("latency_ns") is None:
+            link["latency_ns"] = defaults.get("latency_ns", 0.0)
         if link.get("bandwidth_bps") is None and defaults.get("bandwidth_bps") is not None:
             link["bandwidth_bps"] = defaults["bandwidth_bps"]
 
