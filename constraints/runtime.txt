@@ -18,7 +18,7 @@ pillow==13.0.0
 plotext==5.3.2
 plotly==6.7.0
 prettytable==3.17.0
-pyarrow==24.0.0
+pyarrow==26.0.1
 pyparsing==3.3.2
 python-dateutil==2.9.0.post0
 pytz==2026.2

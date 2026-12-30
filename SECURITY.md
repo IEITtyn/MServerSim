@@ -31,3 +31,13 @@ Gem5 镜像引用已拒绝前导 `-` 和空白。失败异常省略进程 stdout
 安装 CI 矩阵覆盖 Linux/macOS 的 Python 3.11–3.12，并在所有矩阵环境执行 OSV 版本门禁和保存结果。候选提交的四组安装矩阵及 OSV 门禁已实际通过。
 
 本次发行仅支持正式 setup 安装并验收的默认 CLI。上游 aiconfigurator 的 webapp、service、dev extras 保留源码但尚未独立验收；其中声明的 Gradio 6.8.0 存在已知漏洞命中。启用这些可选功能前须单独升级、锁定、扫描和验收，详见 `docs/RELEASE.md#依赖范围与-sbom`。
+
+## 临时依赖风险接受记录
+
+2026-12-30 审查了 [Pillow 13.0.0 的 ImageMath 公告](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)。
+当前仿真源码及所检查的 Matplotlib、Bokeh 绘图代码未发现调用受影响的 ImageMath 运算。
+例外仅适用于本项目当前用途、该版本和该公告。审计仍保留原始命中记录并输出警告。
+其他命中继续阻止合并。自 2027-01-29 00:00 UTC 起该例外自动失效。
+
+若引入新的图像处理路径，需在合入前重新评估并撤销不再适用的例外。
+修复版发布后应尽快更新锁文件、移除例外并重新运行依赖审计。

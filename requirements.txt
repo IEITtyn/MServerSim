@@ -21,7 +21,7 @@
 numpy==1.26.4
 matplotlib==3.10.9
 networkx==2.8.4
-pyarrow==24.0.0
+pyarrow==26.0.1
 PyYAML==6.0.3
 
 pandas==2.3.3
