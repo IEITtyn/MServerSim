@@ -536,6 +536,7 @@ import sys
 print("[MServerSim] Initializing serving simulation", flush=True)
 from utils.concurrency.core import simulate_concurrent_serving
 from src.adapters.workload_adapter import get_source_modes, reset_source_modes
+from src.utils.core_results import serving_metrics, write_core_results
 
 parser = argparse.ArgumentParser(add_help=True, allow_abbrev=False)
 parser.add_argument("--serving-config", required=True)
@@ -592,13 +593,11 @@ if result.memory_statistics is not None:
     result_payload["memory_statistics"] = result.memory_statistics
 with result_path.open("w", encoding="utf-8") as result_file:
     print(json.dumps(result_payload, ensure_ascii=False, indent=2), file=result_file)
+metrics = serving_metrics(result_payload)
+summary_path = write_core_results(result_path, metrics)
 print(json.dumps({
-    "total_simulated_time_us": result.total_simulated_time_us,
-    "output_token_throughput_tok_per_s": result.output_token_throughput_tok_per_s,
-    "mean_ttft_ms": result.mean_ttft_ms,
-    "mean_tpot_ms": result.mean_tpot_ms,
-    "peak_inflight_requests": result.peak_inflight_requests,
-    "request_count": len(result.request_records),
+    **metrics,
+    "core_results_json": str(summary_path),
     "run_directory": str(output_dir),
     "result_json": str(result_path),
     "simulation_log": str(log_path),
@@ -683,7 +682,7 @@ result_path = simulate_graph_json(
     parsed.workload_json,
     topology_config=parsed.topology_config,
 )
-print(json.dumps({"result_json": str(result_path)}))
+print(json.dumps({"result_json": str(result_path), "core_results_json": str(result_path.with_name("core_results.json"))}))
 """
     completed = subprocess.run(
         [str(PYTHON_BIN), "-c", helper, *args],

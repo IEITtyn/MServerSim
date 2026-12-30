@@ -14,7 +14,7 @@ MServerSim 用于评估大语言模型的 Prefill/Decode（P/D）推理部署。
 
 `./MServerSim` 启动器与 `.sh` 案例脚本是 bash 脚本，`.py` 案例脚本由启动器用 venv 解释器执行；整条运行链需要 POSIX 环境。Windows 用户请在 **WSL 2 内** clone 并按 Linux 流程操作，仓库放在 Linux 文件系统（`~/`）下而非 `/mnt/c`；若已在 Windows 侧 clone，用 WSL 内的 Git 重新 clone，避免脚本被转成 CRLF。
 
-需要 **64 位** Python 3.11–3.12（推荐 3.12；3.13 暂不支持，`numpy 1.26.x` 没有对应预编译 wheel）。Apple Silicon 上必须是原生 arm64 解释器。首次构建还需能访问 PyPI；除此之外不要求系统预装任何 Python 包。
+需要 **64 位** Python 3.11–3.12（推荐 3.12；3.13 暂不支持）。Apple Silicon 上必须是原生 arm64 解释器。首次构建还需能访问 PyPI；除此之外不要求系统预装任何 Python 包。
 
 从构建到运行只需要一个命令 `./MServerSim`：
 
@@ -219,6 +219,12 @@ rm -rf "sim_projects/nccl/outputs/collective_simulations/runs/RUN_NAME"
 ```
 
 ### 结果解读
+
+每次成功执行 `./MServerSim sim` 后，结果目录的 `data/core_results.json` 保存核心指标，完整结果和日志仍在同一目录。
+
+- 服务仿真包含请求数、ISL、OSL、仿真总时长、输出吞吐、平均 TTFT、平均 TPOT 和在途请求峰值。
+- 单负载包含关键路径总时长、计算与通信累计工作时间。推理负载另列阶段、吞吐和时延，集合通信负载另列算子类型、次数及配置中提供的精度和每卡数据量。并行工作可能重叠，累计工作时间之和不代表总时长。
+- 时间单位由字段后缀 `_us`、`_ms` 标明，吞吐单位为 token/s。`source_modes` 记录实际计时来源，`null` 表示该项没有数值。输入路径和命令见同目录的 `manifest.json`。
 
 - **16 卡 ring 与 full_mesh 耗时相同**：当前对称拓扑下两种布线算出的耗时一致，这是模型的已知限制，不代表真实硬件等价；做拓扑敏感性分析时不要直接引用该对照。
 - **案例 3、4 的汇总指标**：`mean_ttft_ms` 为仿真输出，`mean_admission_to_first_token_ms` 为已记录请求从准入到首个 token 的平均时间。到达模式和 QPS 取自本次运行配置。
