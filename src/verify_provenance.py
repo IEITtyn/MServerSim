@@ -45,13 +45,14 @@ UPSTREAM_REPO = "ai-dynamo/aiconfigurator"
 UPSTREAM_COMMIT = "3ca9506cc26e473a8faa5e63af068180e8f221f2"
 UPSTREAM_COMMIT_DATE = "2026-06-03T17:26:13Z"
 VENDOR_PREFIX = "simulators/aiconfigurator/"
-EXPECTED = {"identical": 1057, "modified": 14, "omitted": 112, "added": 1}
+EXPECTED = {"identical": 1056, "modified": 15, "omitted": 112, "added": 1}
 STATUS_ORDER = {"modified": 0, "added": 1, "omitted": 2, "identical": 3}
 
 # Short, human-readable reason for each MServerSim change.  These are the only
 # files that carry an in-file "Modified by the MServerSim project" notice or an
 # equivalent description in THIRD_PARTY_LICENSES.md.
 MODIFIED_NOTES = {
+    "pyproject.toml": "Updated NumPy requirement for PyArrow 26.0.1.",
     "src/aiconfigurator/sdk/common.py": "Added W4A4 MXFP4 GEMM/MoE mappings including block scales and legacy supplement INT8 graph labels.",
     "src/aiconfigurator/sdk/config.py": "Added named operator quantization and independent dispatch/combine/Attention precision fields.",
     "src/aiconfigurator/sdk/models/__init__.py": "Applied explicit precision overrides after model construction.",

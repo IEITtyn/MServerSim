@@ -3,7 +3,7 @@
 #
 # 用户入口是 ./MServerSim setup；本脚本只作为它的实现，也可单独用 bash setup.sh 调用。
 # 自动选择合格的 Python 3.11 / 3.12（64 位；Apple Silicon 上须为原生
-# arm64；numpy 1.26.x 不为 3.13 提供预编译 wheel），创建 myenv 并安装依赖。
+# arm64），创建 myenv 并安装依赖。
 # 已有 myenv 若来自别的解释器、校验不通过，或显式要求 --fresh，会自动备份
 # 后重建：旧环境只移动、不删除，避免误删用户放在里面的任何东西。
 set -euo pipefail

@@ -14,7 +14,7 @@ MServerSim 用于评估大语言模型的 Prefill/Decode（P/D）推理部署。
 
 `./MServerSim` 启动器与 `.sh` 案例脚本是 bash 脚本，`.py` 案例脚本由启动器用 venv 解释器执行；整条运行链需要 POSIX 环境。Windows 用户请在 **WSL 2 内** clone 并按 Linux 流程操作，仓库放在 Linux 文件系统（`~/`）下而非 `/mnt/c`；若已在 Windows 侧 clone，用 WSL 内的 Git 重新 clone，避免脚本被转成 CRLF。
 
-需要 **64 位** Python 3.11–3.12（推荐 3.12；3.13 暂不支持，`numpy 1.26.x` 没有对应预编译 wheel）。Apple Silicon 上必须是原生 arm64 解释器。首次构建还需能访问 PyPI；除此之外不要求系统预装任何 Python 包。
+需要 **64 位** Python 3.11–3.12（推荐 3.12；3.13 暂不支持）。Apple Silicon 上必须是原生 arm64 解释器。首次构建还需能访问 PyPI；除此之外不要求系统预装任何 Python 包。
 
 从构建到运行只需要一个命令 `./MServerSim`：
 

@@ -2,6 +2,7 @@ status,path,upstream_blob_sha,local_blob_sha,note
 modified,.gitattributes,d9c9ac55b06774c342167c6aa0f5b898e9bf1e05,2482f1065783b9250060956430ce0ce21842b897,Removed upstream Git LFS smudge/clean filters; kept the parquet -text rule. ATTRIBUTIONS.md is stored as a regular blob in this tree.
 modified,.github/workflows/copyright-check.ps1,a752af7c6b11f34de1e560ce8231248e1fbb28e8,a7a8dd386fadd09203644ebfa66ed054181537fe,Added REUSE ignore markers around SPDX template strings; runtime unchanged.
 modified,ATTRIBUTIONS.md,87f59f633363803f8a2242bd64926f000fd1ca94,b02d073564dcf5cce2d25a8beb94a28d10571088,"Upstream LFS pointer replaced with the full upstream LFS payload (SHA-256 c738fb502dd5ca0afdb72bca0e53924b8aeac3246177e47c5ad68230328e0625, 203847 bytes). Attribution text is unchanged."
+modified,pyproject.toml,b22dfee72d8e2707be8786731d307df6da170b21,23069d4834eb5a89dd1e3614fb97583d733cf25b,Updated NumPy requirement for PyArrow 26.0.1.
 modified,rust/aiconfigurator-core/Cargo.lock,b9cc015bb5b79d3598e6d496f4fb2c515fd50e8f,7a7f234afeb0eaa67f5a2108fe8296f7d019cb89,Updated anyhow to 1.0.103 and rustix to 1.1.6 and serde_json to 1.0.157 after OSV review; same versions mirrored in the added workspace lockfile.
 modified,src/aiconfigurator/sdk/backends/base_backend.py,1a9c72a5167161363ac3044f44e18626c1fac258,201e8a3dfe0d44027fe1e5953aba3b0f0b07fb5d,"Functional change: context-phase timing is dispatched through MServerSim WorkloadAdapter (run_dependency_phase / summarize_phase_results) instead of the upstream per-operator query loop, to carry backend dispatch, dependency context and provenance."
 modified,src/aiconfigurator/sdk/common.py,a2e2a4322bde1601ddd40cb0f0b5e899e604052b,c0c2d2f161e7d9b87445839e92f1009fca622ac8,Added W4A4 MXFP4 GEMM/MoE mappings including block scales and legacy supplement INT8 graph labels.
@@ -326,7 +327,6 @@ identical,docs/support-matrix/index.html,3f69de4932c9c50604ee712f9b30182b9b8649a
 identical,docs/token_assignment.png,a4b750649879929666e6c5fa31d226deb9ebd9f7,a4b750649879929666e6c5fa31d226deb9ebd9f7,
 identical,docs/token_assignment_sorted.png,192428e1ac31808e24f85789af1877d7c3a01fc4,192428e1ac31808e24f85789af1877d7c3a01fc4,
 identical,eslint.config.js,64a0b65b5e7d8febfa66e7340ae0cc2b09891847,64a0b65b5e7d8febfa66e7340ae0cc2b09891847,
-identical,pyproject.toml,b22dfee72d8e2707be8786731d307df6da170b21,b22dfee72d8e2707be8786731d307df6da170b21,
 identical,pytest.ini,fd21df0b208fcf3b306d3f3ded4166c54027b636,fd21df0b208fcf3b306d3f3ded4166c54027b636,
 identical,rust/aiconfigurator-core/.gitignore,b83d22266ac8aa2f8df2edef68082c789727841d,b83d22266ac8aa2f8df2edef68082c789727841d,
 identical,rust/aiconfigurator-core/Cargo.toml,c74cf6608bce200a0ed432d0eac1d35911efd667,c74cf6608bce200a0ed432d0eac1d35911efd667,

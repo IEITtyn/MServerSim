@@ -43,8 +43,8 @@ python3 src/verify_provenance.py
 
 Apache-2.0 §4 requires that redistribution retain the license, copyright
 notices, and prominent notices of any modifications. Relative to the source
-commit above, the vendored tree contains **1,057 byte-for-byte identical
-files, 14 modified files, 112 upstream test files deliberately not vendored,
+commit above, the vendored tree contains **1,056 byte-for-byte identical
+files, 15 modified files, 112 upstream test files deliberately not vendored,
 and 1 added file**. All local changes are listed here.
 The copyright-check PowerShell workflow and perf-database audit tool also carry
 REUSE ignore markers around SPDX template strings, with local modification notices. The ten Python
@@ -263,8 +263,8 @@ all 1,183 blobs in the upstream commit. Classifications:
 
 | Status | Count | Meaning |
 | --- | --- | --- |
-| `identical` | 1,057 | Same path, same Git blob SHA-1 — byte-for-byte upstream file. |
-| `modified` | 14 | Same path, different SHA — an MServerSim change (§5). |
+| `identical` | 1,056 | Same path, same Git blob SHA-1 — byte-for-byte upstream file. |
+| `modified` | 15 | Same path, different SHA — an MServerSim change (§5). |
 | `omitted` | 112 | Upstream file deliberately not vendored (§4). |
 | `added` | 1 | Local file with no upstream counterpart. |
 
@@ -291,7 +291,7 @@ Exact Git blob SHA-1 comparisons against the two release tags:
 | --- | --- | --- | --- | --- | --- |
 | `v0.9.0` | 276 | 97 | 684 | 698 | 1,479 |
 | `v0.10.0` | 831 | 227 | 406 | 13 | 646 |
-| **`3ca9506c` (source)** | **1,057** | **14** | **112** | **1** | **127** |
+| **`3ca9506c` (source)** | **1,056** | **15** | **112** | **1** | **128** |
 
 A directory-level audit that compares against `v0.9.0` will report a similar
 large number of differing entries; those are baseline drift, not evidence of a
@@ -301,9 +301,9 @@ mixed or unverifiable source tree. The last row is the authoritative one.
 
 - **§4(a)** — the upstream `LICENSE` is retained unmodified at
   `simulators/aiconfigurator/LICENSE`.
-- **§4(b)** — 13 of the 14 modified files carry an in-file
+- **§4(b)** — 14 of the 15 modified files carry an in-file
   `# Modified by the MServerSim project: ...` notice (the ten Python files, the PowerShell workflow
-  and `.gitattributes`, plus the nested Cargo lockfile). `ATTRIBUTIONS.md` is the single exception: inserting
+  and `.gitattributes`, plus `pyproject.toml` and the nested Cargo lockfile). `ATTRIBUTIONS.md` is the single exception: inserting
   text into it would alter the upstream attribution wording, so its prominent
   notice is given in §5 below and in `THIRD_PARTY_LICENSES.md` instead.
 - **§4(c)** — upstream copyright and SPDX headers are preserved in every
@@ -324,7 +324,7 @@ They were excluded because this repository vendors the library and its
 performance data, not the upstream test harness, which requires upstream-only
 test fixtures. No upstream non-test file was dropped. A workspace-root Cargo lockfile is added independently of the omitted tests.
 
-### 5. MServerSim modifications (14 modified, 1 added)
+### 5. MServerSim modifications (15 modified, 1 added)
 
 Two tooling changes add REUSE ignore markers around SPDX template strings in
 `.github/workflows/copyright-check.ps1` and `tools/perf_database/audit_kernel_source.py`.
@@ -334,6 +334,7 @@ Paths are relative to `simulators/aiconfigurator/`.
 
 | File | Kind | Change |
 | --- | --- | --- |
+| `pyproject.toml` | Runtime dependency update | Require NumPy 2.x for PyArrow 26.0.1. |
 | `rust/aiconfigurator-core/Cargo.lock` | Security dependency update | Updated anyhow 1.0.102 → 1.0.103 and rustix 1.1.4 → 1.1.6 after the 2026-11-18 OSV review; updated serde_json to 1.0.157 on 2026-12-07. |
 | `Cargo.lock` | Added build lock | Same reviewed lock at the workspace root, where Cargo actually reads it. |
 | `.gitattributes` | Build/tooling | Removed upstream Git LFS smudge/clean filters; kept the `*.parquet -text` rule. `ATTRIBUTIONS.md` is stored as a regular blob in this tree, so the filters are unnecessary and would make `git clone` abort on machines without `git-lfs`. |
@@ -363,7 +364,7 @@ git -C /path/to/aiconfigurator cat-file blob <upstream_blob_sha> > /tmp/upstream
 diff -u /tmp/upstream_file simulators/aiconfigurator/<path>
 ```
 
-The 14 `modified` rows in `docs/third_party/provenance.csv` give the required SHA/path pairs.
+The 15 `modified` rows in `docs/third_party/provenance.csv` give the required SHA/path pairs.
 
 ### 6. Reproducing the verification
 
