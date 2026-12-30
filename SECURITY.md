@@ -28,7 +28,7 @@ Gem5 镜像引用已拒绝前导 `-` 和空白。失败异常省略进程 stdout
 
 2026-11-18 原开发环境的 OSV 命中已逐条归类。更新后的 Python 3.12 验收环境实际扫描无命中，最低支持版本已提升到 Python 3.11，正式锁定文件已移除旧版 Pillow/Tornado 分支。查询范围见 `docs/RELEASE.md#依赖范围与-sbom`，原始记录归档索引见 `docs/RELEASE.md#验收摘要与历史证据`。
 
-安装 CI 矩阵覆盖 Linux/macOS 的 Python 3.11–3.12，并在所有矩阵环境执行 OSV 版本门禁和保存结果。候选提交的四组安装矩阵及 OSV 门禁已实际通过。
+GitHub Actions 在 Ubuntu 上使用 Python 3.11 和 3.12 执行安装、快速案例和 OSV 依赖检查，并保存审计结果。macOS 的 Python 3.11 和 3.12 由维护者在本地验证。
 
 本次发行仅支持正式 setup 安装并验收的默认 CLI。上游 aiconfigurator 的 webapp、service、dev extras 保留源码但尚未独立验收；其中声明的 Gradio 6.8.0 存在已知漏洞命中。启用这些可选功能前须单独升级、锁定、扫描和验收，详见 `docs/RELEASE.md#依赖范围与-sbom`。
 
